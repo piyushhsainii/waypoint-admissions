@@ -1,5 +1,6 @@
 "use client";
 import { flushSync } from "react-dom";
+import TimePicker, { type TimeField } from "./TimePicker";
 import DatePicker from "./DatePicker";
 import Avatar from "./Avatar";
 import TaskWizard from "./TaskWizard";
@@ -122,6 +123,7 @@ function Sheet({
 export default function Dashboard() {
   const [today, setToday] = useState(""),
     [data, setData] = useState<Store | null>(null);
+  const timeField = useRef<TimeField>(null);
   const [dark, setDark] = useState(false);
   function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
     const root = document.documentElement;
@@ -899,18 +901,18 @@ export default function Dashboard() {
                     ],
                   });
                 else {
+                  if (!timeStr) {
+                    timeField.current?.report("Choose a start time.");
+                    return;
+                  }
                   if (
                     data.sessions.some(
                       (s) => s.date === date && s.time === timeStr,
                     )
                   ) {
-                    const field = e.currentTarget.elements.namedItem(
-                      "time",
-                    ) as HTMLInputElement;
-                    field.setCustomValidity(
+                    timeField.current?.report(
                       "Another session starts at this time.",
                     );
-                    field.reportValidity();
                     return;
                   }
                   save({
@@ -938,6 +940,7 @@ export default function Dashboard() {
                 initial={today}
                 today={today}
                 label={form === "Task" ? "Due date" : "Session date"}
+                onChange={() => timeField.current?.report("")}
               />
               {form === "Task" ? (
                 <label>
@@ -948,15 +951,7 @@ export default function Dashboard() {
                   </select>
                 </label>
               ) : (
-                <label>
-                  Start time
-                  <input
-                    name="time"
-                    type="time"
-                    required
-                    onChange={(e) => e.target.setCustomValidity("")}
-                  />
-                </label>
+                <TimePicker ref={timeField} />
               )}
               <footer>
                 <button type="button" onClick={() => setForm("")}>

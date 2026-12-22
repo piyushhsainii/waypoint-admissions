@@ -33,7 +33,7 @@ export default function DatePicker({
   const grid = useRef<HTMLDivElement>(null);
   const entry =
     monthStart(selected) === month ? selected : month < today ? today : month;
-  function pick(button: HTMLButtonElement, date: string) {
+  function pick(date: string) {
     setChoice(date);
     setView(monthStart(date));
     onChange?.(date);
@@ -42,10 +42,6 @@ export default function DatePicker({
       trigger.current?.focus({ preventScroll: true });
       return;
     }
-    const time = button.form?.elements.namedItem(
-      "time",
-    ) as HTMLInputElement | null;
-    time?.setCustomValidity("");
   }
   function move(date: string) {
     const target = date < today ? today : date;
@@ -158,7 +154,7 @@ export default function DatePicker({
                       className={
                         monthStart(day) !== month ? "outsideMonth" : ""
                       }
-                      onClick={(e) => pick(e.currentTarget, day)}
+                      onClick={() => pick(day)}
                       onKeyDown={(e) => {
                         const offsets: Record<string, number> = {
                           ArrowLeft: -1,

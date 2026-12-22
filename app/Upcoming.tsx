@@ -1,5 +1,6 @@
+import TimePicker, { type TimeField } from "./TimePicker";
 import DatePicker from "./DatePicker";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown, Clock3, Flag, Pencil, Plus } from "lucide-react";
 import { type Session, type cases, labels, fmt, add, relative } from "./data";
 type Props = {
@@ -24,6 +25,7 @@ export default function Upcoming({
   edit,
   booked,
 }: Props) {
+  const timeField = useRef<TimeField>(null);
   const [active, setActive] = useState("");
   const [editing, setEditing] = useState(false);
   return (
@@ -87,26 +89,15 @@ export default function Upcoming({
                               date = String(f.get("date")),
                               start = String(f.get("time"));
                             if (booked(s, date, start)) {
-                              const input = e.currentTarget.elements.namedItem(
-                                "time",
-                              ) as HTMLInputElement;
-                              input.setCustomValidity(
+                              timeField.current?.report(
                                 "Another session starts at this time.",
                               );
-                              input.reportValidity();
                               return;
                             }
                             edit(s, { ...s, title, date, time: start });
                             setActive(date + "-" + start);
                             setEditing(false);
                           }}
-                          onInput={(e) =>
-                            (
-                              e.currentTarget.elements.namedItem(
-                                "time",
-                              ) as HTMLInputElement
-                            ).setCustomValidity("")
-                          }
                         >
                           <label>
                             Session title
@@ -118,16 +109,16 @@ export default function Upcoming({
                               defaultValue={s.title}
                             />
                           </label>
-                          <DatePicker initial={date} today={today} />
-                          <label>
-                            Local time
-                            <input
-                              required
-                              type="time"
-                              name="time"
-                              defaultValue={s.time}
-                            />
-                          </label>
+                          <DatePicker
+                            initial={date}
+                            today={today}
+                            onChange={() => timeField.current?.report("")}
+                          />
+                          <TimePicker
+                            ref={timeField}
+                            initial={s.time}
+                            label="Local time"
+                          />
                           <div className="sessionActions">
                             <button
                               type="button"
