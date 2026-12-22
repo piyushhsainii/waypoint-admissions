@@ -1,4 +1,5 @@
 "use client";
+import PriorityPills from "./PriorityPills";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   PanelLeft,
@@ -12,7 +13,7 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
-  Calendar,
+  CircleAlert,
   Plus,
   SlidersHorizontal,
   X,
@@ -208,7 +209,21 @@ export default function Dashboard() {
       (!stage || s.stage === stage) &&
       (!owner || s.tasks.some((t) => t.me === (owner === "Me"))),
   );
-  const rows = pool.filter((s) => active < 0 || active === s.level);
+  const rows = pool.filter((s) =>
+    active === 3 ? s.level < 2 : active === -1 || active === s.level,
+  );
+  if (active >= 0)
+    rows.sort((a, b) =>
+      (
+        a.tasks[0]?.due ||
+        (a.deadline && add(data.anchor, a.deadline.days)) ||
+        "z"
+      ).localeCompare(
+        b.tasks[0]?.due ||
+          (b.deadline && add(data.anchor, b.deadline.days)) ||
+          "z",
+      ),
+    );
   if (alpha) rows.sort((a, b) => a.name.localeCompare(b.name));
   const dayList = sessions.filter((s) => s.date === day);
   const weekStart = add(day, -((new Date(day + "T12:00").getDay() + 6) % 7));
@@ -447,22 +462,49 @@ export default function Dashboard() {
         </div>
         <div className="content">
           <div className="intro">
-            <div>
-              <div className="date">
-                <Calendar size={15} />
-                {fmt(today, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </div>
+            <div className="overviewTitle">
+              <time
+                className="dateTile"
+                dateTime={today}
+                title={fmt(today, { dateStyle: "full" })}
+                aria-label={fmt(today, { dateStyle: "full" })}
+              >
+                <span>{fmt(today, { month: "short" })}</span>
+                <b>{Number(today.slice(-2))}</b>
+              </time>
               <h1>{page === 0 ? "My caseload" : pages[page]}</h1>
               {page === 0 && (
-                <p>
-                  {attention} students need attention <span>·</span>{" "}
-                  {todays.length} sessions today
-                </p>
+                <div className="summary">
+                  <button
+                    className="attention"
+                    aria-pressed={active === 3}
+                    onClick={() => {
+                      clear();
+                      setActive(active === 3 ? -1 : 3);
+                    }}
+                  >
+                    <CircleAlert />
+                    {attention}{" "}
+                    {attention === 1 ? "student needs" : "students need"}{" "}
+                    attention
+                  </button>
+                  <button
+                    className="todayLink"
+                    onClick={() => {
+                      setDay(today);
+                      setShowAgenda(true);
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".schedule")
+                          ?.scrollIntoView({ block: "nearest" }),
+                      );
+                    }}
+                  >
+                    <CalendarDays />
+                    {todays.length}{" "}
+                    {todays.length === 1 ? "session" : "sessions"} today
+                  </button>
+                </div>
               )}
             </div>
             <button
@@ -570,29 +612,21 @@ export default function Dashboard() {
             ) : (
               <section className="card roster">
                 <div className="tools">
-                  <div className="tabs">
-                    {["All students", ...labels].map((v, i) => (
-                      <button
-                        key={v}
-                        aria-pressed={active === i - 1}
-                        onClick={() => setActive(i - 1)}
-                      >
-                        {i === 0 ? (
-                          <>
-                            <span className="wide">All students</span>
-                            <span className="narrow">All</span>
-                          </>
-                        ) : (
-                          v
-                        )}{" "}
-                        <em>
-                          {i === 0
-                            ? pool.length
-                            : pool.filter((s) => s.level === i - 1).length}
-                        </em>
-                      </button>
-                    ))}
-                  </div>
+                  <PriorityPills
+                    key={page}
+                    counts={[
+                      pool.length,
+                      ...labels.map(
+                        (_, level) =>
+                          pool.filter((s) => s.level === level).length,
+                      ),
+                    ]}
+                    selected={active}
+                    onSelect={(level) => {
+                      setActive(level);
+                      setAlpha(false);
+                    }}
+                  />
                   <button
                     className="border"
                     aria-label="Filter students"
@@ -620,7 +654,7 @@ export default function Dashboard() {
                   </button>
                   <span>Priority</span>
                   <span>Next action</span>
-                  <span>Due</span>
+                  <span>{active >= 0 && !alpha ? "Due ↑" : "Due"}</span>
                 </div>
                 {rows.map((s) => {
                   const task = s.tasks[0],
