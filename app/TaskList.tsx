@@ -1,3 +1,4 @@
+import Paginated from "./Paginated";
 import { useEffect, useState } from "react";
 import { Check, RotateCcw, Plus, X, CheckCircle2 } from "lucide-react";
 import { type Task, students, relative, fmt } from "./data";
@@ -95,92 +96,116 @@ export default function TaskList({
       )}
       {[false, true].map((completed) => {
         const group = visible.filter((t) => t.done === completed);
-        const indices = group.map((t) => t.index);
-        const checked = indices.filter((i) => selected.includes(i)).length;
         const name = completed ? "Completed" : "Open";
         return (
-          <section key={name}>
-            <div className="taskGroup">
-              <input
-                type="checkbox"
-                disabled={!indices.length}
-                aria-label={"Select all " + name.toLowerCase() + " tasks"}
-                checked={checked > 0 && checked === indices.length}
-                ref={(el) => {
-                  if (el)
-                    el.indeterminate = checked > 0 && checked < indices.length;
-                }}
-                onChange={(e) => setSelected(e.target.checked ? indices : [])}
-              />
-              <strong>
-                {name} · {group.length}
-              </strong>
-              <span>Student</span>
-              <span>Owner</span>
-              <span>Due</span>
-            </div>
-            {group.map((t) => {
-              const picked = selected.includes(t.index);
-              const action = completed ? "Reopen" : "Complete";
-              const student = students[t.id].name;
+          <Paginated
+            key={JSON.stringify([name, view, query])}
+            items={group}
+            label={name + " tasks"}
+            onPageChange={() => setSelected([])}
+          >
+            {(batch) => {
+              const indices = batch.map((t) => t.index);
+              const checked = indices.filter((i) =>
+                selected.includes(i),
+              ).length;
               return (
-                <div
-                  className={
-                    "workRow" +
-                    (picked ? " picked" : "") +
-                    (completed ? " finished" : "") +
-                    (change?.indices.includes(t.index) ? " changed" : "")
-                  }
-                  key={t.index}
-                >
-                  <input
-                    type="checkbox"
-                    aria-label={"Select " + t.title + " for " + student}
-                    checked={picked}
-                    onChange={() =>
-                      setSelected(
-                        picked
-                          ? selected.filter((i) => i !== t.index)
-                          : done === completed
-                            ? [...selected, t.index]
-                            : [t.index],
-                      )
-                    }
-                  />
-                  <button
-                    className="workInfo"
-                    onClick={() => open(t.id)}
-                    title={"View " + student}
-                  >
-                    <strong>{t.title}</strong>
-                    <span>{student}</span>
-                    <span>{t.me ? "You" : "Student"}</span>
-                    <time
-                      className={!completed && t.due < today ? "late" : ""}
-                      dateTime={t.due}
-                    >
-                      {completed ? fmt(t.due) : relative(t.due, today)}
-                    </time>
-                  </button>
-                  <button
-                    className="workAction"
-                    title={action + " task"}
-                    aria-label={action + " " + t.title + " for " + student}
-                    onClick={() => apply([t.index], !completed)}
-                  >
-                    {completed ? <RotateCcw /> : <Check />}
-                    <span>{action}</span>
-                  </button>
-                </div>
+                <section key={name}>
+                  <div className="taskGroup">
+                    <input
+                      type="checkbox"
+                      disabled={!indices.length}
+                      aria-label={
+                        "Select all " +
+                        name.toLowerCase() +
+                        " tasks on this page"
+                      }
+                      checked={checked > 0 && checked === indices.length}
+                      ref={(el) => {
+                        if (el)
+                          el.indeterminate =
+                            checked > 0 && checked < indices.length;
+                      }}
+                      onChange={(e) =>
+                        setSelected(e.target.checked ? indices : [])
+                      }
+                    />
+                    <strong>
+                      {name} · {group.length}
+                    </strong>
+                    <span>Student</span>
+                    <span>Owner</span>
+                    <span>Due</span>
+                  </div>
+                  {batch.map((t) => {
+                    const picked = selected.includes(t.index);
+                    const action = completed ? "Reopen" : "Complete";
+                    const student = students[t.id].name;
+                    return (
+                      <div
+                        className={
+                          "workRow" +
+                          (picked ? " picked" : "") +
+                          (completed ? " finished" : "") +
+                          (change?.indices.includes(t.index) ? " changed" : "")
+                        }
+                        key={t.index}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={"Select " + t.title + " for " + student}
+                          checked={picked}
+                          onChange={() =>
+                            setSelected(
+                              picked
+                                ? selected.filter((i) => i !== t.index)
+                                : done === completed
+                                  ? [...selected, t.index]
+                                  : [t.index],
+                            )
+                          }
+                        />
+                        <button
+                          className="workInfo"
+                          onClick={() => open(t.id)}
+                          title={"View " + student}
+                        >
+                          <strong>{t.title}</strong>
+                          <span>{student}</span>
+                          <span>{t.me ? "You" : "Student"}</span>
+                          <time
+                            className={
+                              !completed && t.due < today ? "late" : ""
+                            }
+                            dateTime={t.due}
+                          >
+                            {completed ? fmt(t.due) : relative(t.due, today)}
+                          </time>
+                        </button>
+                        <button
+                          className="workAction"
+                          title={action + " task"}
+                          aria-label={
+                            action + " " + t.title + " for " + student
+                          }
+                          onClick={() => apply([t.index], !completed)}
+                        >
+                          {completed ? <RotateCcw /> : <Check />}
+                          <span>{action}</span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                  {!group.length && (
+                    <p className="empty">
+                      No {name.toLowerCase()} tasks
+                      {query ? " match your search" : ""}.
+                    </p>
+                  )}
+                </section>
               );
-            })}
-            {!group.length && (
-              <p className="empty">
-                No {name.toLowerCase()} tasks{query ? " match your search" : ""}
-                .
-              </p>
-            )}
-          </section>
+            }}
+          </Paginated>
         );
       })}
       {change && (

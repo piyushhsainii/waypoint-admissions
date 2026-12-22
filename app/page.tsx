@@ -1,4 +1,5 @@
 "use client";
+import Paginated from "./Paginated";
 import { flushSync } from "react-dom";
 import TimePicker, { type TimeField } from "./TimePicker";
 import DatePicker from "./DatePicker";
@@ -554,6 +555,7 @@ export default function Dashboard() {
           >
             {page === 2 ? (
               <Upcoming
+                key={query}
                 sessions={nextSessions.filter((s) => match(s.id))}
                 roster={all}
                 today={today}
@@ -635,57 +637,75 @@ export default function Dashboard() {
                   <span>Next action</span>
                   <span>{active >= 0 && !alpha ? "Due ↑" : "Due"}</span>
                 </div>
-                {rows.map((s) => {
-                  const task = s.tasks[0],
-                    deadline = s.deadline;
-                  const when =
-                    task?.due || (deadline && add(data.anchor, deadline.days));
-                  return (
-                    <button
-                      key={s.id}
-                      className="row person"
-                      onClick={() => open(s.id)}
-                    >
-                      <div className="identity">
-                        <Avatar id={s.id} />
-                        <div>
-                          <strong>{s.name}</strong>
-                          <p>{s.stage}</p>
-                        </div>
-                      </div>
-                      <Status level={s.level} />
-                      <div className="action">
-                        <strong>
-                          {task?.title || deadline?.label || "No open tasks"}
-                        </strong>
-                        <p>
-                          {task
-                            ? task.me
-                              ? "Assigned to you"
-                              : "Waiting on student"
-                            : deadline
-                              ? "Upcoming deadline"
-                              : "All caught up"}
-                        </p>
-                      </div>
-                      <span
-                        className={
-                          "due " +
-                          (when && when < today
-                            ? "late"
-                            : when === today
-                              ? "now"
-                              : "")
-                        }
-                      >
-                        {when ? relative(when, today) : "—"}
-                      </span>
-                      <span className="viewStudent">
-                        View <ChevronRight size={13} />
-                      </span>
-                    </button>
-                  );
-                })}
+                <Paginated
+                  items={rows}
+                  label="Students"
+                  key={JSON.stringify([
+                    page,
+                    active,
+                    alpha,
+                    stage,
+                    owner,
+                    query,
+                  ])}
+                >
+                  {(batch) =>
+                    batch.map((s) => {
+                      const task = s.tasks[0],
+                        deadline = s.deadline;
+                      const when =
+                        task?.due ||
+                        (deadline && add(data.anchor, deadline.days));
+                      return (
+                        <button
+                          key={s.id}
+                          className="row person"
+                          onClick={() => open(s.id)}
+                        >
+                          <div className="identity">
+                            <Avatar id={s.id} />
+                            <div>
+                              <strong>{s.name}</strong>
+                              <p>{s.stage}</p>
+                            </div>
+                          </div>
+                          <Status level={s.level} />
+                          <div className="action">
+                            <strong>
+                              {task?.title ||
+                                deadline?.label ||
+                                "No open tasks"}
+                            </strong>
+                            <p>
+                              {task
+                                ? task.me
+                                  ? "Assigned to you"
+                                  : "Waiting on student"
+                                : deadline
+                                  ? "Upcoming deadline"
+                                  : "All caught up"}
+                            </p>
+                          </div>
+                          <span
+                            className={
+                              "due " +
+                              (when && when < today
+                                ? "late"
+                                : when === today
+                                  ? "now"
+                                  : "")
+                            }
+                          >
+                            {when ? relative(when, today) : "—"}
+                          </span>
+                          <span className="viewStudent">
+                            View <ChevronRight size={13} />
+                          </span>
+                        </button>
+                      );
+                    })
+                  }
+                </Paginated>
                 {!rows.length && (
                   <div className="empty">
                     No matching students.{" "}
