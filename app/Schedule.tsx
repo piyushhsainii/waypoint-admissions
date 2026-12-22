@@ -60,39 +60,37 @@ export default function Schedule({
     [stage, setStage] = useState(""),
     [filter, setFilter] = useState(false);
   const [expanded, setExpanded] = useState("");
-  const entries =
-    kind === "Sessions"
-      ? sessions.map((s) => ({
-          ...s,
-          detail:
-            new Date(s.date + "T" + s.time).toLocaleTimeString("en-US", {
-              hour: "numeric",
-              minute: "2-digit",
-            }) + " · Local time",
-        }))
-      : kind === "Tasks"
-        ? data.tasks
-            .filter((t) => !t.done)
-            .map((t) => ({
-              ...t,
-              date: t.due,
-              detail: t.me ? "Assigned to you" : "Waiting on student",
-            }))
-        : deadlines.map((d) => ({
-            id: d.id,
-            title: d.label,
-            date: add(data.anchor, d.days),
-            detail: "Application milestone",
-          }));
-  const matches = entries
+  const entries = {
+    Sessions: sessions.map((s) => ({
+      ...s,
+      detail:
+        new Date(s.date + "T" + s.time).toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        }) + " · Local time",
+    })),
+    Tasks: data.tasks
+      .filter((t) => !t.done)
+      .map((t) => ({
+        ...t,
+        date: t.due,
+        detail: t.me ? "Assigned to you" : "Waiting on student",
+      })),
+    Deadlines: deadlines.map((d) => ({
+      id: d.id,
+      title: d.label,
+      date: add(data.anchor, d.days),
+      detail: "Application milestone",
+    })),
+  };
+  const matchesFilter = (e: { id: number; title: string }) =>
+    (!stage || students[e.id].stage === stage) &&
+    (students[e.id].name + " " + e.title)
+      .toLowerCase()
+      .includes(search.toLowerCase().trim());
+  const matches = entries[kind]
     .map((e, index) => ({ ...e, index }))
-    .filter(
-      (e) =>
-        (!stage || students[e.id].stage === stage) &&
-        (students[e.id].name + " " + e.title)
-          .toLowerCase()
-          .includes(search.toLowerCase().trim()),
-    );
+    .filter(matchesFilter);
   const list = matches.filter((e) => e.date === day);
   function change(date: string) {
     setExpanded("");
@@ -204,6 +202,9 @@ export default function Schedule({
       <div className="kinds" role="group" aria-label="Schedule type">
         {kinds.map((v, i) => {
           const Icon = icons[i];
+          const count = entries[v].filter(
+            (e) => e.date === day && matchesFilter(e),
+          ).length;
           return (
             <button
               aria-pressed={kind === v}
@@ -214,7 +215,7 @@ export default function Schedule({
               }}
             >
               <Icon />
-              {v}
+              {v} <span className="kindCount">{count}</span>
             </button>
           );
         })}

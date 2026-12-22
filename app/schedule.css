@@ -299,7 +299,24 @@
   font-size: 12px;
   margin-top: 4px;
 }
-@container (max-width:310px) {
+.kindCount {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--highlight);
+  color: var(--ink);
+}
+.kinds [aria-pressed="true"] .kindCount {
+  background: var(--primary-action);
+  color: var(--on-primary);
+}
+@container (max-width:355px) {
   .kinds button {
     font-size: 11.5px;
     gap: 3px;
@@ -315,7 +332,18 @@
     gap: 5px;
   }
 }
-@container (max-width:270px) {
+@container (max-width:335px) {
+  .kinds {
+    padding-inline: 8px;
+    gap: 2px;
+  }
+  .kindCount {
+    min-width: 16px;
+    padding: 0 3px;
+    font-size: 10px;
+  }
+}
+@container (max-width:294px) {
   .kinds svg {
     display: none;
   }
