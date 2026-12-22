@@ -1,0 +1,270 @@
+.upcoming .event div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.upcoming .event > svg {
+  margin-left: 0;
+  transition: transform 0.35s ease;
+}
+.upcoming .event[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+  color: var(--accent-text);
+}
+.upcoming .event[aria-expanded="true"],
+.upcoming .fold {
+  background: light-dark(#f8f8ff, #272733);
+}
+.upcoming article:nth-of-type(3n + 2) .event div {
+  border-color: #43b396;
+}
+.upcoming article:nth-of-type(3n) .event div {
+  border-color: #ecab54;
+}
+.upcoming .sessionPriority {
+  padding: 6px;
+  border-radius: 50%;
+}
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s cubic-bezier(0.24, 0.68, 0.22, 1),
+    opacity 0.28s;
+}
+.fold:not([inert]) {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.sessionContent,
+.editSession {
+  padding: 0 20px 20px 109px;
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.sessionContent p:first-child,
+.pickedStudent p,
+.choices small {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.sessionContent strong {
+  margin-right: 7px;
+  font-weight: 580;
+}
+.sessionActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  grid-column: 1/-1;
+}
+.sessionActions button:not(.primary) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.sessionActions button:hover:not(.primary) {
+  color: var(--accent-text);
+  border-color: currentColor;
+}
+.sessionActions svg {
+  width: 15px;
+  height: 15px;
+}
+.editSession {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.editSession label {
+  margin: 0;
+  min-width: 0;
+}
+dialog.wizard {
+  inset: 0;
+  margin: auto;
+  width: min(540px, calc(100vw - 24px));
+  height: min(590px, calc(100dvh - 24px));
+  border-radius: 20px;
+  box-shadow: 0 20px 90px #10102430;
+  overflow: hidden;
+  animation: popTask 0.22s ease-out;
+}
+@keyframes popTask {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.wizard .sheet {
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.wizard .sheet header:first-child {
+  margin: 0;
+  flex: none;
+  height: 62px;
+  font-size: 18px;
+  border: none;
+}
+.taskSteps {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  min-height: 0;
+}
+.steps,
+.steps span,
+.steps b,
+.pickedStudent,
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.steps {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--secondary);
+  padding: 4px 0 18px;
+}
+.steps i {
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.steps b {
+  justify-content: center;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.steps [aria-current] {
+  color: var(--accent-text);
+}
+.steps [aria-current] b {
+  background: #574cdb;
+  color: white;
+  border: 0;
+}
+.picker {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+.findStudent {
+  position: relative;
+}
+.findStudent svg {
+  position: absolute;
+  left: 12px;
+  top: 13px;
+  color: var(--secondary);
+}
+.findStudent input {
+  padding-left: 38px;
+}
+.choices,
+.stepBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
+.choices button,
+.pickedStudent {
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  justify-content: flex-start;
+  border-radius: 11px;
+  min-height: 60px;
+}
+.choices button[aria-pressed="true"],
+.pickedStudent {
+  background: light-dark(#efefff, #33314e);
+}
+.choices button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+.choices button svg {
+  margin-left: auto;
+  color: var(--accent-text);
+}
+.choices small {
+  display: block;
+  margin-top: 2px;
+}
+.taskSteps footer {
+  margin: 0;
+  padding: 16px 0;
+}
+.taskSteps footer button:first-child {
+  padding: 10px;
+}
+.taskSteps .primary {
+  width: 142px;
+}
+.taskSteps .primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 700px) {
+  .sessionContent,
+  .editSession {
+    padding: 0 14px 16px;
+  }
+  .editSession {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .editSession label:first-child {
+    grid-column: 1/-1;
+  }
+  .upcoming .event {
+    gap: 8px;
+    padding: 12px;
+  }
+  .sessionActions button:not(.primary) {
+    font-size: 12px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .wizard .sheet {
+    padding: 0 14px;
+  }
+  .steps,
+  .steps span {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+@media (max-height: 460px) {
+  .wizard .sheet header:first-child {
+    height: 40px;
+  }
+  .steps {
+    padding-bottom: 6px;
+  }
+  .taskSteps footer {
+    padding: 6px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upcoming .fold,
+  .upcoming .event > svg {
+    transition: none;
+  }
+  dialog.wizard {
+    animation: none;
+  }
+}

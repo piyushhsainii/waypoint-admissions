@@ -63,9 +63,14 @@ export default function TaskList({
             </button>
           ))}
         </div>
-        <button className="primary" onClick={create} aria-label="New task">
+        <button
+          className="primary"
+          onClick={create}
+          aria-label="Create new task"
+          title="Create new task"
+        >
           <Plus />
-          <span>New task</span>
+          <span>Create new task</span>
         </button>
       </div>
       {chosen.length > 0 && (

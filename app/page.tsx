@@ -1,4 +1,8 @@
 "use client";
+import Avatar from "./Avatar";
+import TaskWizard from "./TaskWizard";
+import Upcoming from "./Upcoming";
+import "./flows.css";
 import TaskList from "./TaskList";
 import Schedule from "./Schedule";
 import PriorityPills from "./PriorityPills";
@@ -62,16 +66,6 @@ const icons = [
   CalendarClock,
 ];
 const storage = "rounds.dashboard.v1";
-function Avatar({ id }: { id: number }) {
-  return (
-    <span className={"avatar av" + (id % 7)}>
-      {students[id].name
-        .split(" ")
-        .map((w) => w[0])
-        .join("")}
-    </span>
-  );
-}
 function Status({ level }: { level: number }) {
   const Icon = [Flag, Clock3, CheckCircle2][level];
   return (
@@ -86,10 +80,12 @@ function time(t: string) {
   return (h % 12 || 12) + t.slice(2) + (h < 12 ? " AM" : " PM");
 }
 function Sheet({
+  centered = false,
   children,
   close,
   label,
 }: {
+  centered?: boolean;
   children: ReactNode;
   close: () => void;
   label: string;
@@ -102,6 +98,7 @@ function Sheet({
   }, []);
   return (
     <dialog
+      className={centered ? "wizard" : undefined}
       ref={ref}
       aria-label={label}
       onCancel={close}
@@ -145,6 +142,12 @@ export default function Dashboard() {
     [alpha, setAlpha] = useState(false);
   const [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false);
+  const [created, setCreated] = useState("");
+  useEffect(() => {
+    if (!created) return;
+    const timer = setTimeout(() => setCreated(""), 4000);
+    return () => clearTimeout(timer);
+  }, [created]);
   const [modal, setModal] = useState(""),
     [id, setId] = useState(0),
     [day, setDay] = useState(""),
@@ -377,17 +380,6 @@ export default function Dashboard() {
       </div>
     </>
   );
-  const events = (items: typeof sessions) =>
-    items.map((s, i) => (
-      <button className="event" key={i} onClick={() => open(s.id)}>
-        <time>{time(s.time)}</time>
-        <div>
-          <strong>{students[s.id].name}</strong>
-          <p>{s.title}</p>
-        </div>
-        <ChevronRight size={15} />
-      </button>
-    ));
   const agenda = (
     <Schedule
       key={scheduleVersion}
@@ -549,39 +541,39 @@ export default function Dashboard() {
             }
           >
             {page === 2 ? (
-              <section className="card">
-                <header>
-                  <h2>Upcoming sessions</h2>
-                </header>
-                {[
-                  ...new Set(
-                    nextSessions.filter((s) => match(s.id)).map((s) => s.date),
-                  ),
-                ].map((d) => (
-                  <section key={d}>
-                    <h3>
-                      {fmt(d, {
-                        weekday: "long",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </h3>
-                    {events(
-                      nextSessions.filter((s) => s.date === d && match(s.id)),
-                    )}
-                  </section>
-                ))}
-                {!nextSessions.some((s) => match(s.id)) && (
-                  <p className="empty">No upcoming sessions found.</p>
-                )}
-              </section>
+              <Upcoming
+                sessions={nextSessions.filter((s) => match(s.id))}
+                roster={all}
+                today={today}
+                anchor={data.anchor}
+                time={time}
+                open={open}
+                create={(idx) => {
+                  setId(idx);
+                  setModal("task");
+                }}
+                edit={(original, updated) =>
+                  save({
+                    ...data,
+                    sessions: data.sessions.map((s) =>
+                      s === original ? updated : s,
+                    ),
+                  })
+                }
+                booked={(original, date, start) =>
+                  data.sessions.some(
+                    (s) =>
+                      s !== original && s.date === date && s.time === start,
+                  )
+                }
+              />
             ) : page === 1 ? (
               <TaskList
                 tasks={data.tasks}
                 today={today}
                 query={query}
                 open={open}
-                create={() => setModal("add")}
+                create={() => setModal("task")}
                 update={(tasks) => save({ ...data, tasks })}
               />
             ) : (
@@ -806,13 +798,33 @@ export default function Dashboard() {
           </footer>
         </Sheet>
       )}
+      {created && (
+        <div role="status" className="taskToast">
+          <CheckCircle2 />
+          {created}
+        </div>
+      )}
+      {modal === "task" && (
+        <Sheet centered label="Create new task" close={close}>
+          <TaskWizard
+            today={today}
+            initial={page === 2 ? id : null}
+            close={close}
+            create={(task) => {
+              save({ ...data, tasks: [...data.tasks, task] });
+              close();
+              setCreated("Task created for " + students[task.id].name);
+            }}
+          />
+        </Sheet>
+      )}
       {modal === "add" && (
         <Sheet label="Choose a student" close={close}>
           {students.map((s) => (
             <button
               className="event"
               key={s.id}
-              onClick={() => open(s.id, page === 1 ? "Task" : "Session")}
+              onClick={() => open(s.id, "Session")}
             >
               <Avatar id={s.id} />
               {s.name}
