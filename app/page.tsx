@@ -1,4 +1,5 @@
 "use client";
+import SessionCalendar from "./SessionCalendar";
 import Avatar from "./Avatar";
 import TaskWizard from "./TaskWizard";
 import Upcoming from "./Upcoming";
@@ -361,15 +362,6 @@ export default function Dashboard() {
         </section>
       ))}
       <div className="sidefoot">
-        <button className="progress" onClick={start}>
-          <span>
-            Weekly review <ArrowUpRight size={16} />
-          </span>
-          <progress value={reviewed.length} max={total} />
-          <span>
-            {reviewed.length} of {total} reviewed
-          </span>
-        </button>
         <div className="account">
           <span className="avatar av3">SM</span>
           <div>
@@ -924,23 +916,20 @@ export default function Dashboard() {
                   autoFocus
                 />
               </label>
-              <label>
-                {form === "Task" ? "Due date" : "Session date"}
-                <input
-                  type="date"
-                  name="date"
-                  defaultValue={today}
-                  min={today}
-                  required
-                  onChange={(e) =>
-                    (
-                      e.target.form?.elements.namedItem(
-                        "time",
-                      ) as HTMLInputElement
-                    )?.setCustomValidity("")
-                  }
-                />
-              </label>
+              {form === "Task" ? (
+                <label>
+                  Due date
+                  <input
+                    type="date"
+                    name="date"
+                    defaultValue={today}
+                    min={today}
+                    required
+                  />
+                </label>
+              ) : (
+                <SessionCalendar initial={today} today={today} />
+              )}
               {form === "Task" ? (
                 <label>
                   Assigned to

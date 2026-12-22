@@ -81,7 +81,18 @@
   height: 15px;
 }
 .editSession {
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 16px 24px;
+  align-items: start;
+}
+.editSession .sessionCalendar {
+  grid-column: 1;
+  grid-row: 1/4;
+  margin: 0;
+}
+.editSession .sessionActions {
+  grid-column: 2;
 }
 .editSession label {
   margin: 0;
@@ -225,10 +236,13 @@ dialog.wizard {
     padding: 0 14px 16px;
   }
   .editSession {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
   }
-  .editSession label:first-child {
-    grid-column: 1/-1;
+  .editSession .sessionCalendar,
+  .editSession .sessionActions {
+    grid-column: auto;
+    grid-row: auto;
   }
   .upcoming .event {
     gap: 8px;

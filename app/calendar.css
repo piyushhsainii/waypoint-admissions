@@ -1,0 +1,120 @@
+.sessionCalendar {
+  --date-blue: light-dark(#335cff, #a6bdff);
+  --week: light-dark(#edf1ff, #303b5d);
+  margin-top: 20px;
+  min-width: 0;
+  font-size: 14px;
+}
+.dateCaption,
+.monthNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 520;
+}
+.dateCaption strong {
+  font-weight: 520;
+  color: var(--date-blue);
+  font-size: 13px;
+}
+.datePanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.monthNav {
+  padding: 4px 6px;
+  border-radius: 24px;
+  background: light-dark(#f6f6f7, #2a2a35);
+  font-size: 13px;
+}
+.monthNav button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px #12142820;
+}
+.monthNav button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.monthNav button:enabled:hover {
+  color: var(--date-blue);
+  background: var(--week);
+}
+.dayNames,
+.dateWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+}
+.dayNames {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--secondary);
+  height: 36px;
+}
+.dateWeek {
+  position: relative;
+  isolation: isolate;
+}
+.chosenWeek:before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  background: var(--week);
+  border-radius: 24px;
+  z-index: -1;
+}
+.dateWeek button {
+  height: 38px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 18px;
+  background: none;
+}
+.dateWeek button span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.dateWeek .outsideMonth {
+  color: var(--secondary);
+}
+.chosenWeek button:enabled {
+  color: var(--date-blue);
+  font-weight: 530;
+}
+.dateWeek button:disabled {
+  color: light-dark(#b7b7be, #787885);
+  cursor: default;
+}
+.dateWeek button:enabled:hover span {
+  background: light-dark(#dbe4ff, #414f79);
+}
+.dateWeek button[aria-current="date"] span {
+  box-shadow: inset 0 0 0 1px var(--date-blue);
+}
+.dateWeek button[aria-pressed="true"]:enabled span {
+  background: #335cff;
+  color: #fff;
+  box-shadow: 0 2px 5px #335cff25;
+}
+@media (max-width: 390px) {
+  .datePanel {
+    padding: 8px;
+  }
+  .dateCaption strong {
+    font-size: 12px;
+  }
+}
