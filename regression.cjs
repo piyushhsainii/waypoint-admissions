@@ -26,6 +26,7 @@ const assert = require("node:assert/strict");
     await b("Overview").click();
     await loc(".metric:nth-child(2)").click();
     assert.match(await text(".person"), /Elena Cruz/);
+    await b("More student actions").click();
     await b("Start weekly review").click();
     const reviewed = new Set();
     for (let i = 0; i < 36; i++) {
@@ -33,6 +34,7 @@ const assert = require("node:assert/strict");
         const pending = await text(".big h2");
         await b("Save and exit").click();
         await page.reload();
+        await b("More student actions").click();
         await b("Resume review").click();
         assert.equal(await text(".big h2"), pending);
       }
@@ -94,7 +96,9 @@ const assert = require("node:assert/strict");
     assert.match(await text(".upcoming"), /Cancelled/);
     await page.clock.setFixedTime(new Date(2027, 0, 7, 17, 30));
     await page.reload();
+    await b("More student actions").click();
     await b("Start weekly review").waitFor();
+    await page.keyboard.press("Escape");
     assert.match(await text(".person"), /Needs confirmation/);
     await b("Reset demo").click();
     await b("Reset demo data").click();

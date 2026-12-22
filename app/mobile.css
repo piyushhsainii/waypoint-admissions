@@ -217,6 +217,7 @@
     padding-top: 14px;
   }
   .content .screen0 {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 14px 9px;
@@ -257,7 +258,12 @@
     border: 1px solid var(--line);
     padding: 0 13px;
     font-weight: 550;
-    min-width: 104px;
+    position: absolute;
+    top: -6px;
+    right: 0;
+    width: 40px;
+    height: 38px;
+    padding: 0;
   }
   .content .quickAgenda,
   .roster .tools .border {
@@ -490,4 +496,31 @@
   .sheet select {
     font-size: 16px;
   }
+}
+
+.tools .studentActions {
+  flex: none;
+  width: 36px;
+  padding: 0;
+}
+.roster .tools > .border:first-of-type {
+  margin-left: auto;
+}
+#student-actions {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px #0002;
+}
+#student-actions button {
+  padding: 12px;
+  border-radius: 8px;
+}
+#student-actions button:is(:hover, :focus-visible) {
+  background: var(--highlight);
 }

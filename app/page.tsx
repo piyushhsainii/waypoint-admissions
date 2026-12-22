@@ -35,6 +35,7 @@ import {
   Video,
   CalendarPlus,
   CheckCircle2,
+  Ellipsis,
   ListChecks,
   ArrowUpRight,
 } from "lucide-react";
@@ -338,6 +339,23 @@ export default function Dashboard() {
       : reviewed.length
         ? "Resume review"
         : "Start weekly review";
+  const studentActions = (
+    <button
+      className="border studentActions"
+      aria-label="More student actions"
+      title="More student actions"
+      popoverTarget="student-actions"
+      onClick={(event) => {
+        const menu = document.getElementById("student-actions")!;
+        const rect = event.currentTarget.getBoundingClientRect();
+        menu.style.top =
+          Math.min(rect.bottom + 6, window.innerHeight - 74) + "px";
+        menu.style.right = window.innerWidth - rect.right + "px";
+      }}
+    >
+      <Ellipsis />
+    </button>
+  );
   const nav = (
     <>
       <div className="brand">
@@ -575,13 +593,11 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-              <button
-                className="primary"
-                onClick={() => (page === 2 ? setModal("add") : start())}
-              >
-                {page === 2 ? <Plus /> : <ListChecks />}
-                {page === 2 ? "New session" : reviewLabel}
-              </button>
+              {page === 2 && (
+                <button className="primary" onClick={() => setModal("add")}>
+                  <Plus /> New session
+                </button>
+              )}
               {page === 0 && (
                 <button
                   className="phoneAgenda"
@@ -590,7 +606,6 @@ export default function Dashboard() {
                   onClick={() => setShowAgenda(!showAgenda)}
                 >
                   <CalendarDays />
-                  {showAgenda ? "Hide" : "Agenda"}
                 </button>
               )}
             </div>
@@ -670,6 +685,7 @@ export default function Dashboard() {
                     <SlidersHorizontal />
                     Filter{(stage || owner) && " •"}
                   </button>
+                  {studentActions}
                 </div>
                 <div className="tools">
                   <PriorityPills
@@ -694,6 +710,18 @@ export default function Dashboard() {
                   >
                     <SlidersHorizontal /> <span>Filter</span>
                     {(stage || owner) && " •"}
+                  </button>
+                  {studentActions}
+                </div>
+                <div id="student-actions" popover="auto">
+                  <button
+                    onClick={(event) => {
+                      event.currentTarget.parentElement?.hidePopover();
+                      start();
+                    }}
+                  >
+                    <ListChecks />
+                    {reviewLabel}
                   </button>
                 </div>
                 {(stage || owner) && (
