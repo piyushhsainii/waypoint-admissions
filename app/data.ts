@@ -126,6 +126,29 @@ export type Task = {
   done: boolean;
 };
 export type Session = { id: number; title: string; date: string; time: string };
+// Add demo outreach once, preserving stored task positions, notes and completion state.
+export function withFollowUps(data: Store, today: string): Store {
+  if (data.followUpsAdded) return data;
+  const outreach = [
+    { id: 8, title: "Follow up on practice exam scores", days: 1 },
+    { id: 10, title: "Check in about volunteer verification", days: 2 },
+    { id: 11, title: "Follow up on school preferences", days: 3 },
+  ];
+  return {
+    ...data,
+    followUpsAdded: true,
+    tasks: [
+      ...data.tasks,
+      ...outreach.map(({ id, title, days }) => ({
+        id,
+        title,
+        due: add(today, days),
+        me: true,
+        done: false,
+      })),
+    ],
+  };
+}
 export function seed(today: string) {
   const sessions: Session[] = [
     [2, "MCAT check-in", 0, "09:30"],
@@ -142,21 +165,32 @@ export function seed(today: string) {
     date: add(today, Number(day)),
     time: String(time),
   }));
-  return {
-    anchor: today,
-    tasks: students.map((s) => ({
-      id: s.id,
-      title: s.task,
-      due: add(today, s.days),
-      me: s.me,
-      done: false,
-    })),
-    sessions,
-    week: "",
-    reviewed: [] as number[],
-  };
+  return withFollowUps(
+    {
+      followUpsAdded: false,
+      anchor: today,
+      tasks: students.map((s) => ({
+        id: s.id,
+        title: s.task,
+        due: add(today, s.days),
+        me: s.me,
+        done: false,
+      })),
+      sessions,
+      week: "",
+      reviewed: [] as number[],
+    },
+    today,
+  );
 }
-export type Store = ReturnType<typeof seed>;
+export type Store = {
+  followUpsAdded?: boolean;
+  anchor: string;
+  tasks: Task[];
+  sessions: Session[];
+  week: string;
+  reviewed: number[];
+};
 export const labels = ["Urgent", "Follow up", "On track"];
 export function cases(data: Store, today: string) {
   return students

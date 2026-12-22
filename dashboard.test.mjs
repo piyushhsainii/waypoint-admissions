@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cases, seed, add, relative } from "./app/data.ts";
+import { cases, seed, withFollowUps, add, relative } from "./app/data.ts";
 const today = "2026-12-30";
 test("all students appear once, urgent first", () => {
   const list = cases(seed(today), today);
   assert.equal(new Set(list.map((s) => s.id)).size, 36);
   assert.deepEqual(
     [0, 1, 2].map((n) => list.filter((s) => s.level === n).length),
-    [3, 5, 28],
+    [3, 8, 25],
   );
   assert.deepEqual(
     list.slice(0, 3).map((s) => s.deadline.days),
@@ -27,4 +27,18 @@ test("calendar dates handle year and daylight-saving boundaries", () => {
   assert.equal(add(today, 2), "2027-01-01");
   assert.equal(relative("2026-03-07", "2026-03-09"), "2d overdue");
   assert.equal(relative(today, today), "Today");
+});
+
+test("existing demos gain three follow-ups once and keep completed work", () => {
+  const prior = seed(today);
+  delete prior.followUpsAdded;
+  prior.tasks.splice(-3);
+  prior.tasks.forEach((t) => {
+    t.done = true;
+  });
+  const updated = withFollowUps(prior, today);
+  assert.deepEqual(updated.tasks.slice(0, -3), prior.tasks);
+  assert.equal(cases(updated, today).filter((s) => s.level === 1).length, 3);
+  updated.tasks.at(-1).done = true;
+  assert.equal(withFollowUps(updated, add(today, 1)), updated);
 });

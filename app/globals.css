@@ -170,13 +170,13 @@ aside {
 .navblock .current svg {
   color: var(--accent);
 }
-.navblock .nav4 {
+.navblock .nav3 {
   color: #da4678;
 }
-.navblock .nav5 {
+.navblock .nav4 {
   color: #557be6;
 }
-.navblock .nav6 {
+.navblock .nav5 {
   color: #cf8c21;
 }
 em {
@@ -428,7 +428,7 @@ h1 {
   width: 100%;
   grid-template-columns:
     minmax(160px, 1.06fr) minmax(96px, 0.64fr) minmax(135px, 1.23fr)
-    82px 14px;
+    82px 61px;
   text-align: left;
   gap: 10px;
   align-items: center;
@@ -710,7 +710,7 @@ header button {
 }
 @media (min-width: 1101px) and (max-width: 1190px) {
   .row {
-    grid-template-columns: 1fr 98px 1fr 78px;
+    grid-template-columns: 1fr 98px 1fr 78px 50px;
   }
   .chev,
   .border span {
@@ -1394,5 +1394,70 @@ form input {
   }
   .search input::placeholder {
     font-size: 12px;
+  }
+}
+.viewStudent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+  background: light-dark(#f3f3ff, #333051);
+  font-size: 12px;
+  font-weight: 560;
+  padding: 5px 0;
+  gap: 2px;
+  border-radius: 7px;
+}
+.person:hover .viewStudent,
+.person:focus-visible .viewStudent {
+  background: var(--accent);
+  color: white;
+}
+.standalone .overviewTitle {
+  display: block;
+}
+@media (max-width: 700px) {
+  .person .viewStudent {
+    grid-column: 2;
+    grid-row: 3;
+    padding: 4px 7px;
+    justify-self: end;
+  }
+  .person .action {
+    grid-row: 2/4;
+  }
+  .person .due {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .person {
+    row-gap: 5px;
+  }
+  .person .identity {
+    padding-bottom: 5px;
+  }
+}
+@media (min-width: 976px) and (max-width: 1030px),
+  (min-width: 1101px) and (max-width: 1240px) {
+  .person,
+  .headings {
+    grid-template-columns: 1fr 96px 1fr 74px 51px;
+  }
+  .person .avatar {
+    display: none;
+  }
+}
+@media (min-width: 896px) and (max-width: 950px),
+  (min-width: 1101px) and (max-width: 1170px) {
+  .summary button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .summary {
+    gap: 5px;
+    padding-left: 8px;
+  }
+  .overviewTitle h1 {
+    font-size: 20px;
   }
 }

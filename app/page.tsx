@@ -1,4 +1,5 @@
 "use client";
+import TaskList from "./TaskList";
 import Schedule from "./Schedule";
 import PriorityPills from "./PriorityPills";
 import { useEffect, useState, useRef, type ReactNode } from "react";
@@ -7,7 +8,6 @@ import {
   Sun,
   PanelLeft,
   LayoutGrid,
-  Users,
   CalendarDays,
   CheckSquare,
   Flag,
@@ -33,6 +33,7 @@ import {
 import {
   students,
   seed,
+  withFollowUps,
   add,
   cases,
   deadlines,
@@ -46,7 +47,6 @@ import {
 
 const pages = [
   "Overview",
-  "Students",
   "Tasks",
   "Sessions",
   "Overdue",
@@ -55,7 +55,6 @@ const pages = [
 ];
 const icons = [
   LayoutGrid,
-  Users,
   CheckSquare,
   CalendarDays,
   Clock3,
@@ -123,7 +122,6 @@ function Sheet({
   );
 }
 export default function Dashboard() {
-  const [taskView, setTaskView] = useState("All tasks");
   const [today, setToday] = useState(""),
     [data, setData] = useState<Store | null>(null);
   const [dark, setDark] = useState(false);
@@ -161,7 +159,16 @@ export default function Dashboard() {
     setDay(now);
     try {
       const saved = localStorage.getItem(storage);
-      setData(saved ? JSON.parse(saved) : seed(now));
+      const prior: Store | null = saved ? JSON.parse(saved) : null;
+      const initial = prior ? withFollowUps(prior, now) : seed(now);
+      setData(initial);
+      if (prior && !prior.followUpsAdded) {
+        try {
+          localStorage.setItem(storage, JSON.stringify(initial));
+        } catch {
+          setWarning("Changes will last for this visit only.");
+        }
+      }
     } catch {
       setData(seed(now));
       setWarning(
@@ -208,11 +215,11 @@ export default function Dashboard() {
     .filter((d) => d.date >= today);
   const todays = sessions.filter((s) => s.date === today);
   const byPage = all.filter((s) =>
-    page === 4
+    page === 3
       ? s.tasks.some((t) => t.due < today)
-      : page === 5
+      : page === 4
         ? s.tasks.some((t) => t.me && /review|feedback/i.test(t.title))
-        : page === 6
+        : page === 5
           ? !nextSessions.some((t) => s.id === t.id)
           : true,
   );
@@ -326,7 +333,7 @@ export default function Dashboard() {
         <section className="navblock" key={name}>
           <small>{name}</small>
           {pages.map((p, i) => {
-            if (i < 4 !== (j === 0)) return null;
+            if (i < 3 !== (j === 0)) return null;
             const Icon = icons[i];
             return (
               <button
@@ -336,8 +343,8 @@ export default function Dashboard() {
               >
                 <Icon className={"nav" + i} />
                 {p}
-                {i === 1 && <em>{total}</em>}
-                {i === 4 && (
+
+                {i === 3 && (
                   <em>
                     {
                       all.filter((s) => s.tasks.some((t) => t.due < today))
@@ -393,8 +400,7 @@ export default function Dashboard() {
       showAll={(type) => {
         if (type === "Deadlines") setModal("deadlines");
         else {
-          setTaskView("All tasks");
-          go(type === "Sessions" ? 3 : 2);
+          go(type === "Sessions" ? 2 : 1);
         }
       }}
     />
@@ -430,8 +436,14 @@ export default function Dashboard() {
           <label className="search">
             <Search />
             <input
-              aria-label="Search students"
-              placeholder="Search students..."
+              aria-label={
+                page === 1 ? "Search tasks or students" : "Search students"
+              }
+              placeholder={
+                page === 1
+                  ? "Search tasks or students..."
+                  : "Search students..."
+              }
               ref={search}
               value={query}
               onChange={(e) => {
@@ -458,67 +470,65 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="content">
-          <div className="intro">
-            <div className="overviewTitle">
-              <time
-                className="dateTile"
-                dateTime={today}
-                title={fmt(today, { dateStyle: "full" })}
-                aria-label={fmt(today, { dateStyle: "full" })}
+          {page !== 1 && (
+            <div className="intro">
+              <div className="overviewTitle">
+                {page === 0 && (
+                  <time
+                    className="dateTile"
+                    dateTime={today}
+                    title={fmt(today, { dateStyle: "full" })}
+                    aria-label={fmt(today, { dateStyle: "full" })}
+                  >
+                    <span>{fmt(today, { month: "short" })}</span>
+                    <b>{Number(today.slice(-2))}</b>
+                  </time>
+                )}
+                <h1>{page === 0 ? "Good morning, Doctor" : pages[page]}</h1>
+                {page === 0 && (
+                  <div className="summary">
+                    <button
+                      className="attention"
+                      aria-pressed={active === 3}
+                      onClick={() => {
+                        clear();
+                        setActive(active === 3 ? -1 : 3);
+                      }}
+                    >
+                      <CircleAlert />
+                      {attention}{" "}
+                      {attention === 1 ? "student needs" : "students need"}{" "}
+                      attention
+                    </button>
+                    <button
+                      className="todayLink"
+                      onClick={() => {
+                        setDay(today);
+                        resetSchedule((v) => v + 1);
+                        setShowAgenda(true);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector(".schedule")
+                            ?.scrollIntoView({ block: "nearest" }),
+                        );
+                      }}
+                    >
+                      <CalendarDays />
+                      {todays.length}{" "}
+                      {todays.length === 1 ? "session" : "sessions"} today
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button
+                className="primary"
+                onClick={() => (page === 2 ? setModal("add") : start())}
               >
-                <span>{fmt(today, { month: "short" })}</span>
-                <b>{Number(today.slice(-2))}</b>
-              </time>
-              <h1>{page === 0 ? "My caseload" : pages[page]}</h1>
-              {page === 0 && (
-                <div className="summary">
-                  <button
-                    className="attention"
-                    aria-pressed={active === 3}
-                    onClick={() => {
-                      clear();
-                      setActive(active === 3 ? -1 : 3);
-                    }}
-                  >
-                    <CircleAlert />
-                    {attention}{" "}
-                    {attention === 1 ? "student needs" : "students need"}{" "}
-                    attention
-                  </button>
-                  <button
-                    className="todayLink"
-                    onClick={() => {
-                      setDay(today);
-                      resetSchedule((v) => v + 1);
-                      setShowAgenda(true);
-                      requestAnimationFrame(() =>
-                        document
-                          .querySelector(".schedule")
-                          ?.scrollIntoView({ block: "nearest" }),
-                      );
-                    }}
-                  >
-                    <CalendarDays />
-                    {todays.length}{" "}
-                    {todays.length === 1 ? "session" : "sessions"} today
-                  </button>
-                </div>
-              )}
+                {page === 2 ? <Plus /> : <ListChecks />}
+                {page === 2 ? "New session" : reviewLabel}
+              </button>
             </div>
-            <button
-              className="primary"
-              onClick={() =>
-                page === 2 || page === 3 ? setModal("add") : start()
-              }
-            >
-              {page === 2 || page === 3 ? <Plus /> : <ListChecks />}
-              {page === 2
-                ? "New task"
-                : page === 3
-                  ? "New session"
-                  : reviewLabel}
-            </button>
-          </div>
+          )}
           {warning && <p role="alert">{warning}</p>}
           {page === 0 && (
             <button
@@ -531,8 +541,14 @@ export default function Dashboard() {
               <ChevronRight size={15} />
             </button>
           )}
-          <div className={"grid " + (showAgenda ? "showAgenda" : "")}>
-            {page === 3 ? (
+          <div
+            className={
+              page === 0
+                ? "grid " + (showAgenda ? "showAgenda" : "")
+                : "standalone"
+            }
+          >
+            {page === 2 ? (
               <section className="card">
                 <header>
                   <h2>Upcoming sessions</h2>
@@ -559,54 +575,15 @@ export default function Dashboard() {
                   <p className="empty">No upcoming sessions found.</p>
                 )}
               </section>
-            ) : page === 2 ? (
-              <section className="card">
-                <div className="tools">
-                  <div className="tabs">
-                    {["All tasks", "My tasks", "Student tasks"].map((v) => (
-                      <button
-                        key={v}
-                        aria-pressed={taskView === v}
-                        onClick={() => setTaskView(v)}
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {[false, true].map((done) => (
-                  <section key={String(done)}>
-                    <h3>{done ? "Completed" : "Open"}</h3>
-                    {data.tasks
-                      .map((t, i) => ({ ...t, i }))
-                      .filter(
-                        (t) =>
-                          t.done === done &&
-                          match(t.id) &&
-                          (taskView === "All tasks" ||
-                            t.me === (taskView === "My tasks")),
-                      )
-                      .sort((a, b) => a.due.localeCompare(b.due))
-                      .map((t) => (
-                        <div className="task" key={t.i}>
-                          <input
-                            type="checkbox"
-                            aria-label={t.title}
-                            checked={done}
-                            onChange={() => toggle(t.i)}
-                          />
-                          <button onClick={() => open(t.id)}>
-                            <strong>{t.title}</strong>
-                            <p>
-                              {students[t.id].name} · {t.me ? "Me" : "Student"}{" "}
-                              · {fmt(t.due)}
-                            </p>
-                          </button>
-                        </div>
-                      ))}
-                  </section>
-                ))}
-              </section>
+            ) : page === 1 ? (
+              <TaskList
+                tasks={data.tasks}
+                today={today}
+                query={query}
+                open={open}
+                create={() => setModal("add")}
+                update={(tasks) => save({ ...data, tasks })}
+              />
             ) : (
               <section className="card roster">
                 <div className="tools">
@@ -699,7 +676,9 @@ export default function Dashboard() {
                       >
                         {when ? relative(when, today) : "—"}
                       </span>
-                      <ChevronRight className="chev" size={16} />
+                      <span className="viewStudent">
+                        View <ChevronRight size={13} />
+                      </span>
                     </button>
                   );
                 })}
@@ -711,38 +690,42 @@ export default function Dashboard() {
                 )}
               </section>
             )}
-            <div className="rail">
-              {agenda}
-              <section className="card">
-                <header>
-                  <h2>Upcoming deadlines</h2>
-                  <button
-                    aria-label="All deadlines"
-                    onClick={() => setModal("deadlines")}
-                  >
-                    <ArrowUpRight />
-                  </button>
-                </header>
-                {due.slice(0, 4).map((d) => (
-                  <button
-                    key={d.id}
-                    className="deadline"
-                    onClick={() => open(d.id)}
-                  >
-                    <div className="cal">
-                      {fmt(d.date, { month: "short" })}
-                      <b>{Number(d.date.slice(-2))}</b>
-                    </div>
-                    <div>
-                      <strong>{d.label}</strong>
-                      <p>{students[d.id].name}</p>
-                    </div>
-                    <ChevronRight size={15} />
-                  </button>
-                ))}
-                {!due.length && <p className="empty">No upcoming deadlines.</p>}
-              </section>
-            </div>
+            {page === 0 && (
+              <div className="rail">
+                {agenda}
+                <section className="card">
+                  <header>
+                    <h2>Upcoming deadlines</h2>
+                    <button
+                      aria-label="All deadlines"
+                      onClick={() => setModal("deadlines")}
+                    >
+                      <ArrowUpRight />
+                    </button>
+                  </header>
+                  {due.slice(0, 4).map((d) => (
+                    <button
+                      key={d.id}
+                      className="deadline"
+                      onClick={() => open(d.id)}
+                    >
+                      <div className="cal">
+                        {fmt(d.date, { month: "short" })}
+                        <b>{Number(d.date.slice(-2))}</b>
+                      </div>
+                      <div>
+                        <strong>{d.label}</strong>
+                        <p>{students[d.id].name}</p>
+                      </div>
+                      <ChevronRight size={15} />
+                    </button>
+                  ))}
+                  {!due.length && (
+                    <p className="empty">No upcoming deadlines.</p>
+                  )}
+                </section>
+              </div>
+            )}
           </div>
         </div>
       </main>
@@ -815,7 +798,7 @@ export default function Dashboard() {
               className="primary"
               onClick={() => {
                 close();
-                go(2);
+                go(1);
               }}
             >
               View tasks
@@ -829,7 +812,7 @@ export default function Dashboard() {
             <button
               className="event"
               key={s.id}
-              onClick={() => open(s.id, page === 2 ? "Task" : "Session")}
+              onClick={() => open(s.id, page === 1 ? "Task" : "Session")}
             >
               <Avatar id={s.id} />
               {s.name}

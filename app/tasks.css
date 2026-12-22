@@ -1,0 +1,244 @@
+.card.taskList {
+  --cols: minmax(0, 2fr) minmax(125px, 1fr) minmax(85px, 0.65fr)
+    minmax(95px, 0.7fr);
+  --hover: light-dark(#f7f7fb, #292933);
+  --picked: light-dark(#f0f0ff, #2e2c48);
+  --positive: light-dark(#116747, #71eab3);
+  overflow: visible;
+  container-type: inline-size;
+}
+.taskList .tools {
+  padding: 16px 20px;
+}
+.taskGroup,
+.workRow {
+  display: grid;
+  grid-template-columns: 22px var(--cols) 108px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-top: 1px solid var(--line);
+}
+.taskGroup {
+  min-height: 42px;
+  background: var(--canvas);
+  font-size: 12px;
+  color: var(--secondary);
+  font-weight: 510;
+}
+.taskGroup strong {
+  color: var(--ink);
+}
+.taskList input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.taskList input:disabled {
+  cursor: default;
+}
+.workRow {
+  transition: background-color 0.16s;
+}
+.workRow:last-child {
+  border-radius: 0 0 13px 13px;
+}
+.workRow:hover,
+.workRow:focus-within {
+  background: var(--hover);
+}
+.workRow.picked {
+  background: var(--picked);
+}
+.workInfo {
+  grid-column: 2/-2;
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: 12px;
+  text-align: left;
+  padding: 18px 0;
+  color: var(--secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.workInfo:hover {
+  background: transparent;
+}
+.workInfo strong {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.workInfo span:first-of-type {
+  color: var(--ink);
+}
+.finished .workInfo strong {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+.workAction {
+  font-size: 12px;
+  font-weight: 580;
+  gap: 6px;
+  padding: 7px 10px;
+  justify-self: end;
+  color: var(--positive);
+  background: light-dark(#e3f6ed, #1c4137);
+  opacity: 0;
+  transform: translateX(4px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+.workAction svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+.finished .workAction {
+  color: var(--accent-text);
+  background: var(--picked);
+}
+.workAction:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.workRow:hover .workAction,
+.workRow:focus-within .workAction {
+  opacity: 1;
+  transform: none;
+}
+.selectionBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--picked);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent-text);
+}
+.selectionBar .primary {
+  margin-left: auto;
+  height: 35px;
+  font-size: 13px;
+}
+.selectionBar > button:first-child {
+  width: 30px;
+  height: 30px;
+}
+.taskToast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 12px;
+  padding: 12px 18px;
+  background: var(--primary-action);
+  color: var(--on-primary);
+  box-shadow: 0 6px 24px #17172420;
+  z-index: 4;
+}
+.taskToast button {
+  font-weight: 600;
+  margin-left: 12px;
+  text-decoration: underline;
+  padding: 4px;
+}
+.taskToast button:hover {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workRow.changed {
+    animation: taskFlash 0.85s ease-out;
+  }
+  .taskToast {
+    animation: taskAppear 0.22s ease-out;
+  }
+  @keyframes taskFlash {
+    from {
+      background: light-dark(#cff6e0, #215745);
+    }
+  }
+  @keyframes taskAppear {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .workAction {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width:840px) {
+  .taskGroup,
+  .workRow {
+    grid-template-columns: 20px 1fr auto;
+    padding: 0 13px;
+    gap: 10px;
+  }
+  .taskGroup span {
+    display: none;
+  }
+  .workInfo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 7px;
+    justify-content: flex-start;
+    padding: 13px 0;
+    font-size: 12px;
+  }
+  .workInfo strong {
+    width: 100%;
+  }
+  .workInfo span:after {
+    content: " ·";
+    margin-left: 5px;
+  }
+  .workAction {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width:535px) {
+  .workAction {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+  }
+  .workAction span,
+  .tools .primary span {
+    display: none;
+  }
+  .taskList .tools {
+    padding: 10px;
+    gap: 5px;
+  }
+  .taskList .tabs button {
+    padding-inline: 6px;
+    font-size: 11.5px;
+  }
+  .tools .primary {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .selectionBar {
+    padding: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .selectionBar .primary {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}

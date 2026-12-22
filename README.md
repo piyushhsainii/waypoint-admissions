@@ -13,7 +13,7 @@ Run `npm run check` for TypeScript and `node --test dashboard.test.mjs` for prio
 1. Filter by urgency, or use Ctrl+K to search for a student. Select a row to see tasks, the next deadline and booked sessions.
 2. Start a weekly review. Add a task or schedule a session, then choose Reviewed and next. Save and exit leaves the current student unreviewed.
 3. Reload and resume. Review always covers the full roster regardless of list filters. Progress starts over each Monday in the browser’s local calendar.
-4. Open Tasks to distinguish counselor work from student work. On phones use Sessions and deadlines above the roster.
+4. Open Tasks to distinguish counselor work from student work. Select tasks with the checkboxes to complete or reopen a batch. Use the row action for a single task. Undo reverses the last change for 5.5 seconds.
 
 ## Demo assumptions
 
