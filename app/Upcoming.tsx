@@ -1,4 +1,4 @@
-import SessionCalendar from "./SessionCalendar";
+import DatePicker from "./DatePicker";
 import { useState } from "react";
 import { ChevronDown, Clock3, Flag, Pencil, Plus } from "lucide-react";
 import { type Session, type cases, labels, fmt, add, relative } from "./data";
@@ -118,7 +118,7 @@ export default function Upcoming({
                               defaultValue={s.title}
                             />
                           </label>
-                          <SessionCalendar initial={date} today={today} />
+                          <DatePicker initial={date} today={today} />
                           <label>
                             Local time
                             <input

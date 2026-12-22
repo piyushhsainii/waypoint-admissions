@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
-import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { add, fmt } from "./data";
 import "./calendar.css";
 
@@ -8,13 +8,21 @@ const monthStart = (day: string) => day.slice(0, 7) + "-01";
 const monday = (day: string) =>
   add(day, -((new Date(day + "T12:00:00").getDay() + 6) % 7));
 
-export default function SessionCalendar({
+export default function DatePicker({
+  label = "Session date",
+  onChange,
   initial,
   today,
 }: {
+  label?: "Session date" | "Due date";
+  onChange?: (date: string) => void;
   initial: string;
   today: string;
 }) {
+  const compact = label === "Due date";
+  const popupId = useId();
+  const popup = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [choice, setChoice] = useState(initial);
   const selected = choice < today ? today : choice;
   const [view, setView] = useState(monthStart(initial));
@@ -28,6 +36,12 @@ export default function SessionCalendar({
   function pick(button: HTMLButtonElement, date: string) {
     setChoice(date);
     setView(monthStart(date));
+    onChange?.(date);
+    if (compact) {
+      popup.current?.hidePopover();
+      trigger.current?.focus({ preventScroll: true });
+      return;
+    }
     const time = button.form?.elements.namedItem(
       "time",
     ) as HTMLInputElement | null;
@@ -41,21 +55,61 @@ export default function SessionCalendar({
       ?.querySelector<HTMLButtonElement>('[data-day="' + target + '"]')
       ?.focus();
   }
+  const formatted = fmt(selected, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  function positionPopup() {
+    const panel = popup.current;
+    if (!panel?.matches(":popover-open") || !trigger.current) return;
+    const field = trigger.current.getBoundingClientRect();
+    const { offsetHeight: h, offsetWidth: w } = panel;
+    const top = field.top >= h + 16 ? field.top - h - 8 : field.bottom + 8;
+    panel.style.top =
+      Math.max(8, Math.min(top, window.innerHeight - h - 8)) + "px";
+    panel.style.left =
+      Math.max(8, Math.min(field.left, window.innerWidth - w - 8)) + "px";
+  }
   return (
-    <div className="sessionCalendar" role="group" aria-label="Session date">
+    <div className="sessionCalendar" role="group" aria-label={label}>
       <input type="hidden" name="date" value={selected} />
-      <div className="dateCaption">
-        Session date{" "}
-        <strong aria-live="polite">
-          {fmt(selected, {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </strong>
-      </div>
-      <div className="datePanel">
+      {compact ? (
+        <>
+          <div className="dateCaption">{label}</div>
+          <button
+            ref={trigger}
+            className="dateTrigger"
+            type="button"
+            aria-label={label + ", " + formatted}
+            popoverTarget={popupId}
+            onClick={() => setView(monthStart(selected))}
+          >
+            {formatted}
+            <CalendarDays size={17} />
+          </button>
+        </>
+      ) : (
+        <div className="dateCaption">
+          {label}
+          <strong aria-live="polite">{formatted}</strong>
+        </div>
+      )}
+      <div
+        className="datePanel"
+        ref={popup}
+        id={popupId}
+        popover={compact ? "auto" : undefined}
+        onToggle={(e) => {
+          if (e.currentTarget.matches(":popover-open")) {
+            positionPopup();
+            grid.current
+              ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+              ?.focus({ preventScroll: true });
+          }
+        }}
+      >
         <div className="monthNav">
           <button
             type="button"

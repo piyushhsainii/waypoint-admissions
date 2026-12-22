@@ -117,3 +117,27 @@
     font-size: 12px;
   }
 }
+.dateTrigger {
+  width: 100%;
+  justify-content: space-between;
+  background: var(--surface);
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid light-dark(#dcdce0, #464654);
+  border-radius: 8px;
+  margin-top: 7px;
+}
+.dateTrigger svg {
+  color: var(--secondary);
+}
+.datePanel[popover] {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  color: var(--ink);
+  width: min(324px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  box-shadow:
+    0 10px 38px #0002,
+    0 2px 5px #0001;
+}

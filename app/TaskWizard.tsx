@@ -1,3 +1,4 @@
+import DatePicker from "./DatePicker";
 import { useState } from "react";
 import { Check, Search, ArrowRight } from "lucide-react";
 import { students, add, type Task } from "./data";
@@ -79,16 +80,12 @@ export default function TaskWizard({
               <option value="me">Me</option>
             </select>
           </label>
-          <label>
-            Due date
-            <input
-              type="date"
-              required
-              min={today}
-              value={due}
-              onChange={(e) => setDue(e.target.value)}
-            />
-          </label>
+          <DatePicker
+            label="Due date"
+            initial={due}
+            today={today}
+            onChange={setDue}
+          />
         </div>
       ) : (
         <div className="picker" key="choose">

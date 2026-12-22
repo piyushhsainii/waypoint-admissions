@@ -1,5 +1,5 @@
 "use client";
-import SessionCalendar from "./SessionCalendar";
+import DatePicker from "./DatePicker";
 import Avatar from "./Avatar";
 import TaskWizard from "./TaskWizard";
 import Upcoming from "./Upcoming";
@@ -913,20 +913,11 @@ export default function Dashboard() {
                   autoFocus
                 />
               </label>
-              {form === "Task" ? (
-                <label>
-                  Due date
-                  <input
-                    type="date"
-                    name="date"
-                    defaultValue={today}
-                    min={today}
-                    required
-                  />
-                </label>
-              ) : (
-                <SessionCalendar initial={today} today={today} />
-              )}
+              <DatePicker
+                initial={today}
+                today={today}
+                label={form === "Task" ? "Due date" : "Session date"}
+              />
               {form === "Task" ? (
                 <label>
                   Assigned to
