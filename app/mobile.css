@@ -1,0 +1,493 @@
+.bottomTabs,
+.bar .appTitle,
+.phoneAgenda,
+.phoneRoster,
+.followSwitch {
+  display: none;
+}
+.bar .searchTrigger {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 9px;
+}
+.bar .search button {
+  flex: none;
+  width: 28px;
+  height: 30px;
+}
+.schedule header button[aria-expanded="true"],
+.schedule header .hasFilter {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.schedule header > div {
+  align-items: center;
+  gap: 3px;
+}
+.schedule header .see {
+  margin-left: 3px;
+}
+.schedule .findEvent {
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar .search,
+  .schedule .findEvent {
+    animation: showSearch 0.22s ease-out;
+  }
+  @keyframes showSearch {
+    from {
+      clip-path: inset(0 0 0 90% round 12px);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(-4px round 12px);
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1100px) {
+  :root {
+    --tab-height: calc(68px + env(safe-area-inset-bottom));
+    --top-height: calc(56px + env(safe-area-inset-top));
+    scroll-padding-top: var(--top-height);
+    scroll-padding-bottom: var(--tab-height);
+  }
+  main .content {
+    padding-bottom: calc(var(--tab-height) + 24px);
+  }
+  main .bar {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    gap: 4px;
+    min-height: var(--top-height);
+    padding: env(safe-area-inset-top) 12px 0;
+    background: var(--surface);
+  }
+  .bar > .crumb,
+  .bar > strong,
+  .app .bar.searching .appTitle {
+    display: none;
+  }
+  .app .bar .appTitle {
+    display: flex;
+    gap: 9px;
+    margin: 0 auto 0 3px;
+    width: auto;
+    height: 44px;
+    font-size: 19px;
+    font-weight: 670;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .appTitle span {
+    height: 30px;
+    width: 30px;
+    background: url("./icon.svg") center/contain no-repeat;
+  }
+  [data-theme="dark"] .appTitle span {
+    filter: invert(1);
+  }
+  .app .bar .themeSwitch,
+  .app .bar .searchTrigger {
+    height: 44px;
+    width: 44px;
+    border: 0;
+    margin: 0;
+    background: none;
+  }
+  .app .bar > button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .bar .search {
+    margin: 0;
+    max-width: none;
+    flex: 1;
+    border-radius: 13px;
+    height: 40px;
+    background: var(--canvas);
+  }
+  .bar .search input,
+  .bar .search input::placeholder {
+    font-size: 16px;
+  }
+  .bar .search button {
+    width: 36px;
+    height: 36px;
+  }
+  .bottomTabs {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    height: var(--tab-height);
+    padding: 4px env(safe-area-inset-right)
+      calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 20px #00000006;
+  }
+  .bottomTabs button:hover {
+    background: transparent;
+  }
+  .bottomTabs button {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    font-weight: 520;
+    font-size: 11px;
+    color: var(--secondary);
+    line-height: 15px;
+    white-space: nowrap;
+  }
+  .bottomTabs span {
+    width: 52px;
+    height: 33px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+  }
+  .bottomTabs svg {
+    width: 21px;
+    height: 21px;
+  }
+  .bottomTabs [aria-current] {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .bottomTabs [aria-current] span,
+  .phoneAgenda[aria-expanded="true"] {
+    background: var(--primary-action);
+    color: var(--on-primary);
+  }
+  .followSwitch {
+    display: flex;
+    background: var(--highlight);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .followSwitch button {
+    flex: 1;
+    min-height: 40px;
+    font-size: 13px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+  .followSwitch [aria-pressed="true"] {
+    background: var(--surface);
+    box-shadow: 0 1px 4px #0001;
+    font-weight: 600;
+  }
+  .followSwitch b {
+    font-variant-numeric: tabular-nums;
+  }
+  .content .screen3,
+  .content .screen4 {
+    display: none;
+  }
+  .taskList .selectionBar {
+    top: var(--top-height);
+    z-index: 3;
+  }
+  .app .taskToast {
+    bottom: calc(var(--tab-height) + 10px);
+    z-index: 7;
+  }
+
+  .app input,
+  .app select {
+    font-size: 16px;
+  }
+  .app .pageInfo select {
+    font-size: 13px;
+  }
+  .schedule header button {
+    min-height: 36px;
+  }
+}
+@media (max-width: 700px) {
+  main .content {
+    padding-inline: 12px;
+    padding-top: 14px;
+  }
+  .content .screen0 {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 9px;
+  }
+  .screen0 .overviewTitle {
+    grid-column: 1/-1;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  .screen0 .dateTile {
+    width: 44px;
+    height: 48px;
+    border-radius: 11px;
+  }
+  .screen0 .dateTile span {
+    padding: 0;
+    line-height: 17px;
+  }
+  .screen0 .dateTile b {
+    padding: 0;
+    line-height: 29px;
+  }
+  .screen0 .overviewTitle h1 {
+    font-size: 23px;
+  }
+  .summary button {
+    min-height: 24px;
+  }
+  .content .intro .primary,
+  .phoneAgenda {
+    height: 44px;
+    border-radius: 13px;
+    font-size: 14px;
+  }
+  .phoneAgenda {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0 13px;
+    font-weight: 550;
+    min-width: 104px;
+  }
+  .content .quickAgenda,
+  .roster .tools .border {
+    display: none;
+  }
+  .content .grid {
+    gap: 12px;
+  }
+  .content .roster {
+    border: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .phoneRoster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .phoneRoster h2 {
+    margin-right: auto;
+    font-size: 18px;
+  }
+  .phoneRoster button {
+    height: 38px;
+    padding: 0 9px;
+    gap: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 530;
+  }
+  .phoneRoster button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .phoneRoster [aria-pressed="true"] {
+    background: var(--highlight);
+  }
+  .content .roster .tools {
+    padding: 0;
+    margin: 0 0 12px;
+    background: transparent;
+    border: none;
+  }
+  .roster .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    max-width: none;
+  }
+  .roster .metric {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 25px 16px;
+    justify-content: center;
+    gap: 3px 5px;
+    padding: 9px 0;
+    border-radius: 19px;
+  }
+  .roster .metric span {
+    display: contents;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .roster .metric svg {
+    width: 22px;
+    height: 22px;
+    grid-area: 1/1;
+  }
+  .roster .metric b {
+    font-size: 18px;
+    grid-area: 1/2;
+    line-height: 24px;
+  }
+  .roster .metric .metricLabel {
+    display: block;
+    grid-area: 2/1/3/3;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 530;
+  }
+  .roster .person {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin-bottom: 8px;
+    padding: 13px;
+    row-gap: 2px;
+    column-gap: 5px;
+  }
+  .roster .person:active {
+    background: var(--highlight);
+  }
+  .roster .person .identity {
+    padding-bottom: 6px;
+    gap: 10px;
+  }
+  .person .identity strong {
+    font-size: 15px;
+  }
+  .roster .person .action {
+    padding-left: 44px;
+    min-width: 0;
+  }
+  .roster .person .viewStudent {
+    background: none;
+    color: var(--secondary);
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .roster .person .due {
+    align-self: center;
+  }
+  .roster .person .badge {
+    font-size: 11.5px;
+  }
+  .content .screen2 .overviewTitle {
+    display: none;
+  }
+  .content .screen2 {
+    gap: 0;
+  }
+  .taskList .workAction span,
+  .taskList.card .tools .primary span {
+    display: none;
+  }
+  .taskList.card .tools .primary,
+  .taskList .workAction {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 13px;
+  }
+  .taskList .workAction {
+    border-radius: 50%;
+  }
+  .taskList .tools .tabs {
+    flex: 1;
+  }
+  .taskList .tools .tabs button {
+    flex: auto;
+    white-space: nowrap;
+  }
+  .taskList .workRow {
+    min-height: 74px;
+  }
+  .sheet {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  dialog:not(.wizard) .sheet > header:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+  dialog .sheet header button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 370px) {
+  .roster .metrics {
+    gap: 4px;
+  }
+  .roster .metric .metricLabel {
+    font-size: 10px;
+  }
+  .roster .metric {
+    gap: 2px 3px;
+  }
+  .roster .metric svg {
+    width: 18px;
+    height: 18px;
+  }
+  .screen0 .overviewTitle {
+    column-gap: 8px;
+  }
+  .screen0 .summary {
+    gap: 3px;
+  }
+  .screen0 .summary button {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .screen0 .dateTile {
+    width: 38px;
+  }
+  .taskList.card .tools {
+    padding: 7px 5px;
+  }
+  .taskList .tools .tabs button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .followSwitch button {
+    font-size: 12px;
+  }
+}
+
+@container (max-width:330px) {
+  .schedule header:has(.jump) {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .schedule header:has(.jump) h2 svg {
+    display: none;
+  }
+  .schedule header:has(.jump) button {
+    padding-inline: 5px;
+  }
+  .schedule header:has(.jump) .see {
+    margin-left: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .bottomTabs button:active span {
+    transform: scale(0.94);
+  }
+  .bar.searching .search {
+    min-width: 0;
+  }
+  .bar .searchTrigger,
+  .bar .themeSwitch {
+    flex: none;
+  }
+  .sheet input,
+  .sheet select {
+    font-size: 16px;
+  }
+}

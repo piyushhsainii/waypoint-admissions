@@ -41,6 +41,7 @@ const assert = require("node:assert/strict");
     }
     assert.equal(reviewed.size, 36);
     await b("Close").click();
+    await b("Open search").click();
     await page.getByLabel("Search students").fill("Lucas");
     await loc(".person").click();
     await b("Confirm information").click();
@@ -104,4 +105,3 @@ const assert = require("node:assert/strict");
     await browser.close();
   }
 })();
-

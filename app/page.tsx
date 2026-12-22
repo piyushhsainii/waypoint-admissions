@@ -30,7 +30,8 @@ import {
   X,
   ArrowRight,
   ArrowUpDown,
-  Menu,
+  House,
+  Bell,
   Video,
   CalendarPlus,
   CheckCircle2,
@@ -153,7 +154,7 @@ export default function Dashboard() {
     [owner, setOwner] = useState(""),
     [alpha, setAlpha] = useState(false);
   const [collapsed, setCollapsed] = useState(false),
-    [mobile, setMobile] = useState(false);
+    [searching, setSearching] = useState(false);
   const [clock, setClock] = useState(0);
   const [targetTask, setTargetTask] = useState<number | null>(null);
   const [taskVersion, bumpTasks] = useState(0);
@@ -171,6 +172,19 @@ export default function Dashboard() {
     [review, setReview] = useState(false),
     [form, setForm] = useState(""),
     [warning, setWarning] = useState("");
+  const searchButton = useRef<HTMLButtonElement>(null);
+  function expandSearch() {
+    setSearching(true);
+    requestAnimationFrame(() => search.current?.focus());
+  }
+  function dismissSearch() {
+    setSearching(false);
+    setTargetTask(null);
+    setQuery("");
+    requestAnimationFrame(() =>
+      searchButton.current?.focus({ preventScroll: true }),
+    );
+  }
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
@@ -214,7 +228,7 @@ export default function Dashboard() {
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        search.current?.focus();
+        expandSearch();
       }
     }
     window.addEventListener("keydown", keys);
@@ -271,12 +285,13 @@ export default function Dashboard() {
     setTargetTask(null);
     setQuery("");
     setAlpha(false);
+    setSearching(false);
   }
   function go(i: number) {
     setPage(i);
     setShowAgenda(false);
     clear();
-    setMobile(false);
+    setSearching(false);
     window.scrollTo(0, 0);
   }
   function close() {
@@ -328,13 +343,6 @@ export default function Dashboard() {
       <div className="brand">
         <span aria-hidden="true" />
         Waypoint
-        <button
-          aria-label="Close navigation"
-          className="mobile"
-          onClick={() => setMobile(false)}
-        >
-          <X />
-        </button>
       </div>
       {["Workspace", "Follow-ups"].map((name, j) => (
         <section className="navblock" key={name}>
@@ -363,7 +371,7 @@ export default function Dashboard() {
         <button
           className="resetDemo"
           onClick={() => {
-            setMobile(false);
+            setSearching(false);
             setModal("reset");
           }}
         >
@@ -400,13 +408,26 @@ export default function Dashboard() {
   return (
     <div className={collapsed ? "app compact" : "app"}>
       <aside>{nav}</aside>
-      {mobile && (
-        <div className="overlay" onClick={() => setMobile(false)}>
-          <aside onClick={(e) => e.stopPropagation()}>{nav}</aside>
-        </div>
-      )}
+      <nav className="bottomTabs" aria-label="Main navigation">
+        {["Home", "Tasks", "Sessions", "Follow-ups"].map((title, index) => {
+          const Icon = [House, CheckSquare, CalendarDays, Bell][index];
+          const selected = index === Math.min(page, 3);
+          return (
+            <button
+              key={title}
+              aria-current={selected ? "page" : undefined}
+              onClick={() => go(index === 3 && page === 4 ? 4 : index)}
+            >
+              <span>
+                <Icon />
+              </span>
+              {title}
+            </button>
+          );
+        })}
+      </nav>
       <main>
-        <div className="bar">
+        <div className={"bar" + (searching || query ? " searching" : "")}>
           <button
             className="desktop"
             aria-label="Toggle sidebar"
@@ -415,49 +436,72 @@ export default function Dashboard() {
             <PanelLeft />
           </button>
           <button
-            className="mobile"
-            aria-label="Open navigation"
-            onClick={() => setMobile(true)}
+            className="appTitle"
+            onClick={() => setModal("account")}
+            aria-label="Account and demo settings"
           >
-            <Menu />
+            <span aria-hidden="true" />
+            {page === 0 ? "Waypoint" : page >= 3 ? "Follow-ups" : pages[page]}
           </button>
           <span className="crumb">
             Workspace <ChevronRight size={14} />
           </span>
           <strong>{pages[page]}</strong>
-          <label className="search">
-            <Search />
-            <input
-              aria-label={
-                page === 1 ? "Search tasks or students" : "Search students"
-              }
-              placeholder={
-                page === 1
-                  ? "Search tasks or students..."
-                  : "Search students..."
-              }
-              ref={search}
-              value={query}
-              onChange={(e) => {
-                setTargetTask(null);
-                setQuery(e.target.value);
-                setShowAgenda(false);
+          {!searching && !query ? (
+            <button
+              ref={searchButton}
+              className="searchTrigger"
+              aria-label="Open search"
+              aria-keyshortcuts="Control+k Meta+k"
+              title="Search (Ctrl K)"
+              onClick={expandSearch}
+            >
+              <Search />
+            </button>
+          ) : (
+            <div
+              className="search"
+              role="search"
+              onBlur={(e) => {
+                if (!query && !e.currentTarget.contains(e.relatedTarget))
+                  setSearching(false);
               }}
-            />
-            {query ? (
-              <button
-                aria-label="Clear search"
-                onClick={() => {
-                  setTargetTask(null);
-                  setQuery("");
+            >
+              <Search />
+              <input
+                aria-label={
+                  page === 1 ? "Search tasks or students" : "Search students"
+                }
+                placeholder={
+                  page === 1
+                    ? "Search tasks or students..."
+                    : "Search students..."
+                }
+                ref={search}
+                enterKeyHint="search"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    dismissSearch();
+                  }
+                  if (e.key === "Enter") e.currentTarget.blur();
                 }}
+                value={query}
+                onChange={(e) => {
+                  setTargetTask(null);
+                  setQuery(e.target.value);
+                  setShowAgenda(false);
+                }}
+              />
+              <button
+                aria-label={query ? "Clear search" : "Close search"}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={dismissSearch}
               >
                 <X size={15} />
               </button>
-            ) : (
-              <kbd>Ctrl K</kbd>
-            )}
-          </label>
+            </div>
+          )}
           <button
             className="themeSwitch"
             aria-label="Dark mode"
@@ -469,9 +513,18 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="content">
+          {page >= 3 && (
+            <div className="followSwitch">
+              {[3, 4].map((i) => (
+                <button key={i} aria-pressed={page === i} onClick={() => go(i)}>
+                  {pages[i]} <b>{i === 3 ? overdue.length : awaiting.length}</b>
+                </button>
+              ))}
+            </div>
+          )}
           {page === 1 && <h1 className="srOnly">Tasks</h1>}
           {page !== 1 && (
-            <div className="intro">
+            <div className={"intro screen" + page}>
               <div className="overviewTitle">
                 {page === 0 && (
                   <time
@@ -529,6 +582,17 @@ export default function Dashboard() {
                 {page === 2 ? <Plus /> : <ListChecks />}
                 {page === 2 ? "New session" : reviewLabel}
               </button>
+              {page === 0 && (
+                <button
+                  className="phoneAgenda"
+                  aria-label="Sessions and deadlines"
+                  aria-expanded={showAgenda}
+                  onClick={() => setShowAgenda(!showAgenda)}
+                >
+                  <CalendarDays />
+                  {showAgenda ? "Hide" : "Agenda"}
+                </button>
+              )}
             </div>
           )}
           {warning && <p role="alert">{warning}</p>}
@@ -589,6 +653,24 @@ export default function Dashboard() {
               />
             ) : (
               <section className="card roster">
+                <div className="phoneRoster">
+                  <h2>Students</h2>
+                  <button
+                    aria-label="Sort students by name"
+                    aria-pressed={alpha}
+                    onClick={() => setAlpha(!alpha)}
+                  >
+                    <ArrowUpDown />
+                    {alpha ? "A–Z" : "Sort"}
+                  </button>
+                  <button
+                    aria-label="Filter students"
+                    onClick={() => setModal("filter")}
+                  >
+                    <SlidersHorizontal />
+                    Filter{(stage || owner) && " •"}
+                  </button>
+                </div>
                 <div className="tools">
                   <PriorityPills
                     key={page}
@@ -838,6 +920,20 @@ export default function Dashboard() {
           </form>
         </Sheet>
       )}
+      {modal === "account" && (
+        <Sheet label="Account" close={close}>
+          <div className="identity big">
+            <span className="avatar av3">SM</span>
+            <div>
+              <h2>Sarah Miller</h2>
+              <p>Admissions counselor</p>
+            </div>
+          </div>
+          <button className="border" onClick={() => setModal("reset")}>
+            Reset demo
+          </button>
+        </Sheet>
+      )}
       {modal === "reset" && (
         <Sheet label="Reset demo" close={close}>
           <p>
@@ -911,6 +1007,7 @@ export default function Dashboard() {
                 go(1);
                 bumpTasks((v) => v + 1);
                 setTargetTask(createdIndex);
+                setSearching(true);
                 setQuery(data.tasks[createdIndex].title);
                 setCreated("");
                 setCreatedIndex(null);

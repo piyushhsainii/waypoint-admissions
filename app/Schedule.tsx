@@ -58,6 +58,7 @@ export default function Schedule({
   open,
   showAll,
 }: Props) {
+  const [finding, setFinding] = useState(false);
   const [kind, setKind] = useState<Kind>("Sessions");
   const [search, setSearch] = useState(""),
     [stage, setStage] = useState(""),
@@ -130,6 +131,25 @@ export default function Schedule({
             </button>
           )}
           <button
+            className="agendaSearch"
+            aria-expanded={finding}
+            aria-label="Toggle schedule search"
+            onClick={() => {
+              setFinding(!finding);
+              setSearch("");
+            }}
+          >
+            <Search />
+          </button>
+          <button
+            aria-label="Filter schedule by stage"
+            aria-expanded={filter}
+            className={stage ? "hasFilter" : ""}
+            onClick={() => setFilter(!filter)}
+          >
+            <ListFilter />
+          </button>
+          <button
             className="see"
             onClick={() => showAll(kind)}
             aria-label={"View all " + kind.toLowerCase()}
@@ -167,24 +187,34 @@ export default function Schedule({
         })}
         {step(1, "day")}
       </div>
-      <div className="findEvent">
-        <Search />
-        <input
-          type="search"
-          value={search}
-          aria-label="Search schedule"
-          placeholder="Search..."
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <button
-          aria-label="Filter schedule by stage"
-          aria-expanded={filter}
-          className={stage ? "hasFilter" : ""}
-          onClick={() => setFilter(!filter)}
-        >
-          <ListFilter />
-        </button>
-      </div>
+      {finding && (
+        <div className="findEvent">
+          <Search />
+          <input
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSearch("");
+                setFinding(false);
+              }
+            }}
+            type="search"
+            value={search}
+            aria-label="Search schedule"
+            placeholder="Search..."
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button
+            aria-label="Close schedule search"
+            onClick={() => {
+              setSearch("");
+              setFinding(false);
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      )}
       {filter && (
         <div className="scheduleFilter">
           <select

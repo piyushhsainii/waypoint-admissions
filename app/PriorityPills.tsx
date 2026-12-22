@@ -72,7 +72,7 @@ export default function PriorityPills({ counts, selected, onSelect }: Props) {
             </svg>
             <span aria-hidden="true">
               <b>{Math.round(count * progress)}</b>
-              {label}
+              <span className="metricLabel">{label}</span>
             </span>
           </button>
         );
