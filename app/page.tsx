@@ -27,7 +27,6 @@ import {
   ArrowRight,
   ArrowUpDown,
   Menu,
-  Layers,
   Video,
   CalendarPlus,
   CheckCircle2,
@@ -321,10 +320,8 @@ export default function Dashboard() {
   const nav = (
     <>
       <div className="brand">
-        <span>
-          <Layers size={22} strokeWidth={2.3} />
-        </span>
-        Rounds
+        <span aria-hidden="true" />
+        Waypoint
         <button
           aria-label="Close navigation"
           className="mobile"

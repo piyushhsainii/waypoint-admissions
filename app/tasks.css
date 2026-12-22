@@ -2,7 +2,7 @@
   --cols: minmax(0, 2fr) minmax(125px, 1fr) minmax(85px, 0.65fr)
     minmax(95px, 0.7fr);
   --hover: light-dark(#f7f7fb, #292933);
-  --picked: light-dark(#f0f0ff, #2e2c48);
+  --picked: var(--highlight);
   --positive: light-dark(#116747, #71eab3);
   overflow: visible;
   container-type: inline-size;

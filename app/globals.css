@@ -4,7 +4,7 @@
   --line: #e8e8ec;
   --secondary: #74747d;
   --ink: #22222a;
-  --accent-text: #524ae2;
+
   --side: 226px;
 }
 * {
@@ -120,19 +120,13 @@ aside {
   padding: 0 22px;
 }
 .brand span {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(148deg, #7975ff, #5248f1);
-  border-radius: 10px;
-  width: 32px;
-  height: 32px;
-  color: white;
-  box-shadow: 0 2px 3px #4530d11c;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  background: url("./icon.svg") center/contain no-repeat;
 }
-.brand svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2.2;
+[data-theme="dark"] .brand span {
+  filter: invert(1);
 }
 .brand button {
   margin-left: auto;
@@ -163,7 +157,7 @@ aside {
   color: light-dark(#85858e, #b3b3c0);
 }
 .navblock .current {
-  background: light-dark(#efefff, #323054);
+  background: var(--highlight);
   color: var(--accent-text);
   font-weight: 590;
 }
@@ -174,7 +168,7 @@ aside {
   color: #da4678;
 }
 .navblock .nav4 {
-  color: #557be6;
+  color: var(--secondary);
 }
 .navblock .nav5 {
   color: #cf8c21;
@@ -260,7 +254,7 @@ main {
   color: light-dark(#85858c, #c1c1cd);
 }
 .search:focus-within {
-  outline: 2px solid #afadff;
+  outline: 2px solid var(--accent);
 }
 .search input {
   outline: none;
@@ -317,7 +311,7 @@ h1 {
   font-size: 14px;
 }
 .primary:hover {
-  background: light-dark(#393943, #d6d4ff);
+  background: light-dark(#303030, #dcdcdc);
 }
 .grid {
   display: grid;
@@ -378,7 +372,7 @@ h1 {
 }
 .tabs [aria-pressed="true"] em {
   color: var(--accent-text);
-  background: light-dark(#efefff, #323054);
+  background: var(--highlight);
 }
 .border {
   color: light-dark(#48484f, #d9d9e3);
@@ -418,7 +412,7 @@ h1 {
 .person:hover,
 .event:hover,
 .deadline:hover {
-  background: light-dark(#fafaff, #292936);
+  background: light-dark(#f8f8f8, #292929);
 }
 .person:focus-visible {
   outline-offset: -3px;
@@ -435,8 +429,8 @@ h1 {
   letter-spacing: -0.025em;
 }
 .av0 {
-  background: #ede7ff;
-  color: #6843bf;
+  background: #eeeeee;
+  color: #262626;
 }
 .av1 {
   background: #ffeadb;
@@ -565,7 +559,7 @@ header button {
   font-variant-numeric: tabular-nums;
 }
 .event div {
-  border-left: 3px solid #8883ff;
+  border-left: 3px solid var(--accent);
   padding-left: 12px;
 }
 .event:nth-of-type(3n + 2) div {
@@ -767,8 +761,8 @@ header button {
     background: light-dark(#f5f5f7, #2a2a35);
   }
   .tabs button[aria-pressed="true"] {
-    background: light-dark(#ecebff, #36335d);
-    color: light-dark(#4d47cd, #c9c4ff);
+    background: var(--highlight);
+    color: var(--accent);
     box-shadow: none;
   }
   .border {
@@ -870,9 +864,9 @@ dialog::backdrop {
 }
 .notice {
   margin: 16px 0 0;
-  background: light-dark(#f4f4ff, #323052);
+  background: var(--highlight);
   padding: 12px;
-  color: light-dark(#494599, #d5d3ff);
+  color: var(--accent);
   border-radius: 9px;
 }
 .task {
@@ -1100,11 +1094,11 @@ form input {
   box-shadow: 0 0 0 1px light-dark(#f4a6be, #a3496c);
 }
 .todayLink {
-  background: light-dark(#edeefe, #312f52);
-  color: light-dark(#4844c7, #c4c0ff);
+  background: var(--highlight);
+  color: var(--accent);
 }
 .todayLink:hover {
-  background: light-dark(#dfe0ff, #423f67);
+  background: light-dark(#e3e3e3, #454545);
 }
 .roster {
   container-type: inline-size;
@@ -1122,8 +1116,8 @@ form input {
 }
 
 .metric {
-  --ring: light-dark(#7065fa, #aaa1ff);
-  --fill: #5146ce;
+  --ring: var(--accent);
+  --fill: var(--accent);
   display: flex;
   justify-content: flex-start;
   gap: 11px;
@@ -1171,6 +1165,10 @@ form input {
 }
 .metric[aria-pressed="true"] svg {
   color: white;
+}
+.metric:first-child[aria-pressed="true"],
+.metric:first-child[aria-pressed="true"] svg {
+  color: var(--on-primary);
 }
 .metric[aria-pressed="true"] circle:first-child {
   opacity: 0.32;
@@ -1309,10 +1307,10 @@ form input {
   --ink: #f3f3f8;
   --line: #353540;
   --secondary: #afafbf;
-  --accent-text: #b5aeff;
+
   --urgent-bg: #402235;
-  --primary-action: #f2f1ff;
-  --on-primary: #232136;
+  --primary-action: #fafafa;
+  --on-primary: #111111;
 }
 [data-theme="dark"] .avatar {
   filter: brightness(0.9);
@@ -1364,7 +1362,7 @@ form input {
   align-items: center;
   justify-content: center;
   color: var(--accent-text);
-  background: light-dark(#f3f3ff, #333051);
+  background: var(--highlight);
   font-size: 12px;
   font-weight: 560;
   padding: 5px 0;
@@ -1374,7 +1372,7 @@ form input {
 .person:hover .viewStudent,
 .person:focus-visible .viewStudent {
   background: var(--accent);
-  color: white;
+  color: var(--on-primary);
 }
 .standalone .overviewTitle {
   display: block;

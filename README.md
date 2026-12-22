@@ -1,4 +1,4 @@
-# Rounds
+# Waypoint
 
 A Next.js dashboard for a single medical admissions counselor. The demo uses 36 fictional records. No sign-in, external calendar or messaging service is connected.
 

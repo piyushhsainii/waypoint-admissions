@@ -1,4 +1,4 @@
-/* Rounds • screenshot-derived colors, normalized for compression.
+/* Waypoint • screenshot-derived colors, normalized for compression.
    Type, CSS dimensions, motion and darker label colors are proposed. */
 :root {
   --canvas: #fafafa;
@@ -9,10 +9,11 @@
   --ink: #222222;
   --secondary: #696969;
   --decorative-icon: #a1a1a1;
-  --primary-action: #22222a;
+  --primary-action: #090909;
   --on-primary: #fff;
-  --accent: #5f5eff;
-  --accent-text: #4844cf;
+  --accent: var(--primary-action);
+  --highlight: light-dark(#efefef, #353535);
+  --accent-text: var(--accent);
   --urgent: #e52e6e;
   --urgent-bg: #fff3f7;
   --urgent-text: #a3184d;

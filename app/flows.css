@@ -13,7 +13,7 @@
 }
 .upcoming .event[aria-expanded="true"],
 .upcoming .fold {
-  background: light-dark(#f8f8ff, #272733);
+  background: light-dark(#f8f8f8, #292929);
 }
 .upcoming article:nth-of-type(3n + 2) .event div {
   border-color: #43b396;
@@ -165,8 +165,8 @@ dialog.wizard {
   color: var(--accent-text);
 }
 .steps [aria-current] b {
-  background: #574cdb;
-  color: white;
+  background: var(--accent);
+  color: var(--on-primary);
   border: 0;
 }
 .picker {
@@ -203,7 +203,7 @@ dialog.wizard {
 }
 .choices button[aria-pressed="true"],
 .pickedStudent {
-  background: light-dark(#efefff, #33314e);
+  background: var(--highlight);
 }
 .choices button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px var(--accent-text);
