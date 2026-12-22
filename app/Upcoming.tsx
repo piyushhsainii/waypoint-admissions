@@ -1,40 +1,63 @@
+import { Duration } from "./StudentPlan";
 import Paginated from "./Paginated";
 import TimePicker, { type TimeField } from "./TimePicker";
 import DatePicker from "./DatePicker";
 import { useRef, useState } from "react";
 import { ChevronDown, Clock3, Flag, Pencil, Plus } from "lucide-react";
-import { type Session, type cases, labels, fmt, add, relative } from "./data";
+import {
+  type Session,
+  type cases,
+  labels,
+  fmt,
+  starts,
+  relative,
+} from "./data";
 type Props = {
   sessions: Session[];
   roster: ReturnType<typeof cases>;
   today: string;
-  anchor: string;
+  clock: number;
   time: (value: string) => string;
   open: (id: number) => void;
   create: (id: number) => void;
   edit: (original: Session, updated: Session) => void;
-  booked: (original: Session, date: string, start: string) => boolean;
+  validate: (original: Session, updated: Session) => string;
 };
 export default function Upcoming({
-  sessions,
+  sessions: all,
   roster,
   today,
-  anchor,
+  clock,
   time,
   open,
   create,
   edit,
-  booked,
+  validate,
 }: Props) {
+  const [history, setHistory] = useState(false);
+  const sessions = history
+    ? all.filter((s) => s.cancelled || starts(s) <= clock).reverse()
+    : all.filter((s) => !s.cancelled && starts(s) > clock);
   const timeField = useRef<TimeField>(null);
   const [active, setActive] = useState("");
   const [editing, setEditing] = useState(false);
   return (
     <section className="card upcoming">
       <header>
-        <h2>Upcoming sessions</h2>
+        <h2>{history ? "Session history" : "Upcoming sessions"}</h2>
+        <button
+          className="text historyButton"
+          onClick={() => {
+            setActive("");
+            setEditing(false);
+            setHistory(!history);
+          }}
+        >
+          {history ? "Upcoming" : "History"}
+        </button>
       </header>
       <Paginated
+        key={String(history)}
         items={sessions}
         label="Sessions"
         onPageChange={() => {
@@ -51,7 +74,11 @@ export default function Upcoming({
               {batch
                 .filter((s) => s.date === date)
                 .map((s) => {
-                  const key = date + "-" + s.time;
+                  const key =
+                    date +
+                    "-" +
+                    s.time +
+                    (s.cancelled ? "-cancelled-" + all.indexOf(s) : "");
                   const expanded = active === key;
                   const student = roster.find((r) => r.id === s.id)!;
                   const { level, deadline, tasks } = student;
@@ -70,7 +97,10 @@ export default function Upcoming({
                         <time>{time(s.time)}</time>
                         <div>
                           <strong>{student.name}</strong>
-                          <p>{s.title}</p>
+                          <p>
+                            {s.cancelled ? "Cancelled · " : ""}
+                            {s.title} · {s.duration ?? 30} min
+                          </p>
                         </div>
                         {level < 2 && (
                           <span
@@ -98,13 +128,19 @@ export default function Upcoming({
                                 const title = String(f.get("title")).trim(),
                                   date = String(f.get("date")),
                                   start = String(f.get("time"));
-                                if (booked(s, date, start)) {
-                                  timeField.current?.report(
-                                    "Another session starts at this time.",
-                                  );
+                                const updated = {
+                                  ...s,
+                                  title,
+                                  date,
+                                  time: start,
+                                  duration: Number(f.get("duration")),
+                                };
+                                const error = validate(s, updated);
+                                if (error) {
+                                  timeField.current?.report(error);
                                   return;
                                 }
-                                edit(s, { ...s, title, date, time: start });
+                                edit(s, updated);
                                 setActive(date + "-" + start);
                                 setEditing(false);
                               }}
@@ -129,6 +165,7 @@ export default function Upcoming({
                                 initial={s.time}
                                 label="Local time"
                               />
+                              <Duration initial={s.duration} />
                               <div className="sessionActions">
                                 <button
                                   type="button"
@@ -149,7 +186,7 @@ export default function Upcoming({
                               {deadline && (
                                 <p>
                                   <strong>Deadline</strong> {deadline.label} ·{" "}
-                                  {relative(add(anchor, deadline.days), today)}
+                                  {relative(deadline.date, today)}
                                 </p>
                               )}
                               <p>
@@ -161,10 +198,30 @@ export default function Upcoming({
                                   : "No open tasks"}
                               </p>
                               <div className="sessionActions">
-                                <button onClick={() => setEditing(true)}>
-                                  <Pencil />
-                                  Edit session
-                                </button>
+                                {history ? (
+                                  <p>{s.notes || "No session notes"}</p>
+                                ) : (
+                                  <>
+                                    <button onClick={() => setEditing(true)}>
+                                      <Pencil />
+                                      Edit session
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        if (
+                                          window.confirm(
+                                            "Cancel this session? It will move to history.",
+                                          )
+                                        ) {
+                                          edit(s, { ...s, cancelled: true });
+                                          setActive("");
+                                        }
+                                      }}
+                                    >
+                                      Cancel session
+                                    </button>
+                                  </>
+                                )}
                                 <button onClick={() => create(s.id)}>
                                   <Plus />
                                   Add task
@@ -184,7 +241,13 @@ export default function Upcoming({
           ))
         }
       </Paginated>
-      {!sessions.length && <p className="empty">No upcoming sessions found.</p>}
+      {!sessions.length && (
+        <p className="empty">
+          {history
+            ? "No past or cancelled sessions."
+            : "No upcoming sessions found."}
+        </p>
+      )}
     </section>
   );
 }

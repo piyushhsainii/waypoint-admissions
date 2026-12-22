@@ -5,11 +5,13 @@ import { students, add, type Task } from "./data";
 import Avatar from "./Avatar";
 
 export default function TaskWizard({
+  profiles,
   initial,
   today,
   close,
   create,
 }: {
+  profiles?: Record<number, Record<string, string>>;
   initial: number | null;
   today: string;
   close: () => void;
@@ -20,9 +22,14 @@ export default function TaskWizard({
   const [query, search] = useState("");
   const [title, setTitle] = useState("");
   const [due, setDue] = useState(add(today, 1));
-  const [me, setMe] = useState(false);
+  const [owner, setOwner] = useState("student");
+  const me = owner !== "student";
   const matches = students.filter((s) =>
-    (s.name + " " + s.school)
+    (
+      s.name +
+      " " +
+      (profiles?.[s.id]?.School || s.school || "School not provided")
+    )
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
@@ -38,7 +45,14 @@ export default function TaskWizard({
           return;
         }
         if (title.trim() && due >= today)
-          create({ id, title: title.trim(), due, me, done: false });
+          create({
+            id,
+            title: title.trim(),
+            due,
+            me,
+            review: owner === "review",
+            done: false,
+          });
       }}
     >
       <div className="steps">
@@ -56,7 +70,11 @@ export default function TaskWizard({
             <Avatar id={student.id} />
             <div>
               <strong>{student.name}</strong>
-              <p>{student.school}</p>
+              <p>
+                {profiles?.[student.id]?.School ||
+                  student.school ||
+                  "School not provided"}
+              </p>
             </div>
           </div>
           <label>
@@ -72,12 +90,10 @@ export default function TaskWizard({
           </label>
           <label>
             Assign to
-            <select
-              value={me ? "me" : "student"}
-              onChange={(e) => setMe(e.target.value === "me")}
-            >
+            <select value={owner} onChange={(e) => setOwner(e.target.value)}>
               <option value="student">{student.name}</option>
               <option value="me">Me</option>
+              <option value="review">Me · Awaiting review</option>
             </select>
           </label>
           <DatePicker
@@ -96,7 +112,10 @@ export default function TaskWizard({
               aria-label="Find student"
               placeholder="Search by name or school"
               value={query}
-              onChange={(e) => search(e.target.value)}
+              onChange={(e) => {
+                search(e.target.value);
+                select(null);
+              }}
             />
           </div>
           <div className="choices">
@@ -110,7 +129,11 @@ export default function TaskWizard({
                 <Avatar id={s.id} />
                 <span>
                   <strong>{s.name}</strong>
-                  <small>{s.school}</small>
+                  <small>
+                    {profiles?.[s.id]?.School ||
+                      s.school ||
+                      "School not provided"}
+                  </small>
                 </span>
                 {s.id === id && <Check size={17} />}
               </button>

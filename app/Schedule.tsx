@@ -15,7 +15,8 @@ import {
 import {
   students,
   stages,
-  deadlines,
+  milestones,
+  starts,
   add,
   dateKey,
   fmt,
@@ -28,6 +29,7 @@ const kinds = ["Sessions", "Tasks", "Deadlines"] as const;
 type Kind = (typeof kinds)[number];
 const icons = [MessagesSquare, ClipboardCheck, CalendarClock];
 type Props = {
+  clock: number;
   today: string;
   day: string;
   setDay: (date: string) => void;
@@ -47,6 +49,7 @@ function shiftMonth(day: string, delta: number) {
 }
 
 export default function Schedule({
+  clock,
   today,
   day,
   setDay,
@@ -67,21 +70,27 @@ export default function Schedule({
         new Date(s.date + "T" + s.time).toLocaleTimeString("en-US", {
           hour: "numeric",
           minute: "2-digit",
-        }) + " · Local time",
+        }) + (starts(s) <= clock ? " · Started" : " · Local time"),
     })),
     Tasks: data.tasks
       .filter((t) => !t.done)
       .map((t) => ({
         ...t,
         date: t.due,
-        detail: t.me ? "Assigned to you" : "Waiting on student",
+        detail: t.review
+          ? "Awaiting your review"
+          : t.me
+            ? "Assigned to you"
+            : "Waiting on student",
       })),
-    Deadlines: deadlines.map((d) => ({
-      id: d.id,
-      title: d.label,
-      date: add(data.anchor, d.days),
-      detail: "Application milestone",
-    })),
+    Deadlines: milestones(data)
+      .filter((d) => !d.resolved)
+      .map((d) => ({
+        id: d.id,
+        title: d.label,
+        date: d.date,
+        detail: "Application milestone",
+      })),
   };
   const matchesFilter = (e: { id: number; title: string }) =>
     (!stage || students[e.id].stage === stage) &&
@@ -263,7 +272,10 @@ export default function Schedule({
               {isOpen && (
                 <div className="expandedBooking">
                   <p>
-                    {student.school} · {student.stage}
+                    {data.profiles?.[e.id]?.School ||
+                      student.school ||
+                      "School not provided"}{" "}
+                    · {student.stage}
                   </p>
                   {task && kind !== "Tasks" && (
                     <p>

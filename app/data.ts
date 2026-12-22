@@ -65,7 +65,25 @@ others.forEach((name, i) => {
       "Draft school-specific essay",
       "Confirm clinical hours",
       "Shortlist target schools",
-    ][stage],
+      "Practice ethics scenario",
+      "Collect transcript",
+      "Plan section retake",
+      "Draft diversity response",
+      "Verify shadowing dates",
+      "Compare tuition estimates",
+      "Prepare panel questions",
+      "Request committee letter",
+      "Assess CARS practice",
+      "Revise challenge essay",
+      "Confirm service dates",
+      "Check residency policies",
+      "Plan campus visit",
+      "Verify coursework",
+      "Review testing accommodations",
+      "Outline research essay",
+      "Document lab leadership",
+      "Rank programs by fit",
+    ][i],
     9 + i,
     false,
     records[(i + 3) % 12][5],
@@ -79,7 +97,7 @@ export const students = records.map(
     task,
     days,
     me,
-    school,
+    school: id === 12 ? null : school,
   }),
 );
 export const deadlines = [
@@ -124,8 +142,17 @@ export type Task = {
   due: string;
   me: boolean;
   done: boolean;
+  review?: boolean;
 };
-export type Session = { id: number; title: string; date: string; time: string };
+export type Session = {
+  id: number;
+  title: string;
+  date: string;
+  time: string;
+  duration?: number;
+  notes?: string;
+  cancelled?: boolean;
+};
 // Add demo outreach once, preserving stored task positions, notes and completion state.
 export function withFollowUps(data: Store, today: string): Store {
   if (data.followUpsAdded) return data;
@@ -165,7 +192,7 @@ export function seed(today: string) {
     date: add(today, Number(day)),
     time: String(time),
   }));
-  return withFollowUps(
+  return upgrade(
     {
       followUpsAdded: false,
       anchor: today,
@@ -185,6 +212,9 @@ export function seed(today: string) {
 }
 export type Store = {
   followUpsAdded?: boolean;
+  demoVersion?: number;
+  milestones?: Milestone[];
+  profiles?: Record<number, Record<string, string>>;
   anchor: string;
   tasks: Task[];
   sessions: Session[];
@@ -192,29 +222,190 @@ export type Store = {
   reviewed: number[];
 };
 export const labels = ["Urgent", "Follow up", "On track"];
+
+export type Milestone = {
+  id: number;
+  label: string;
+  date: string;
+  resolved?: boolean;
+};
+export function milestones(data: Store) {
+  return (
+    data.milestones ??
+    deadlines.map(
+      ({ id, label, days }) =>
+        ({ id, label, date: add(data.anchor, days) }) as Milestone,
+    )
+  );
+}
+export const profileIssues: Record<
+  number,
+  { field: string; message: string; goal: string }
+> = {
+  8: {
+    field: "MCAT date",
+    message:
+      "Intake and advisor notes list different exam dates. Confirm with Ethan.",
+    goal: "MD · Academic medicine",
+  },
+  10: {
+    field: "Volunteer hours",
+    message: "Hours last verified six months ago. Request an updated total.",
+    goal: "DO · Community health",
+  },
+  12: {
+    field: "School",
+    message: "School missing from intake.",
+    goal: "MD · Rural medicine",
+  },
+  13: {
+    field: "Target degree",
+    message: "Target degree not provided.",
+    goal: "Interested in pediatrics",
+  },
+  14: {
+    field: "MCAT score",
+    message: "Score missing. A practice score is not an official result.",
+    goal: "MD/PhD · Neuroscience",
+  },
+};
+export function upgrade(input: Store, today: string): Store {
+  if (input.demoVersion === 2) return input;
+  const data = withFollowUps(input, today);
+  const examples: [number, string, number, boolean][] = [
+    [12, "Send interview availability", -4, false],
+    [13, "Personal statement edits", -1, true],
+    [14, "Send score report", -2, false],
+    [15, "Secondary response feedback", 1, true],
+    [16, "Review AMCAS experience descriptions", 2, true],
+    [17, "School list review", 4, true],
+  ];
+  const tasks = data.tasks.map((t) => ({
+    ...t,
+    review:
+      t.review ??
+      (t.me && [0, 3, 9, 11].includes(t.id) && t.title === students[t.id].task),
+  }));
+  for (const [id, title, days, me] of examples)
+    tasks.push({
+      id,
+      title,
+      due: add(today, days),
+      me,
+      review: me,
+      done: false,
+    });
+  const sessions = [...data.sessions];
+  for (const [id, title, days, time, notes] of [
+    [
+      12,
+      "Interview strategy",
+      -3,
+      "15:00",
+      "Practice concise answers about rural care.",
+    ],
+    [
+      13,
+      "Personal statement",
+      -1,
+      "10:30",
+      "Student sent revision after our call.",
+    ],
+    [14, "Score planning", 2, "15:00", ""],
+    [15, "Essay workshop", 4, "16:00", ""],
+  ] as const) {
+    const date = add(today, days);
+    if (
+      !sessions.some((s) => s.id === id && s.title === title) &&
+      !conflict(sessions, { id, title, date, time })
+    )
+      sessions.push({ id, title, date, time, notes });
+  }
+  return {
+    ...data,
+    demoVersion: 2,
+    tasks,
+    sessions,
+    milestones: milestones(data),
+  };
+}
+export function starts(s: Session) {
+  return new Date(s.date + "T" + s.time).getTime();
+}
+export function conflict(
+  sessions: Session[],
+  candidate: Session,
+  ignore?: Session,
+) {
+  const end = (s: Session) => starts(s) + (s.duration ?? 30) * 60000;
+  return sessions.some(
+    (s) =>
+      s !== ignore &&
+      !s.cancelled &&
+      starts(candidate) < end(s) &&
+      starts(s) < end(candidate),
+  );
+}
+export function bookingError(
+  sessions: Session[],
+  s: Session,
+  ignore?: Session,
+  now = Date.now(),
+) {
+  const local = new Date(starts(s));
+  if (
+    !Number.isFinite(starts(s)) ||
+    dateKey(local) !== s.date ||
+    padTime(local) !== s.time
+  )
+    return "Choose a valid local time.";
+  if (starts(s) <= now) return "Choose a future start time.";
+  if (conflict(sessions, s, ignore))
+    return "This overlaps another session. Choose another time.";
+  return "";
+}
+function padTime(d: Date) {
+  return (
+    String(d.getHours()).padStart(2, "0") +
+    ":" +
+    String(d.getMinutes()).padStart(2, "0")
+  );
+}
 export function cases(data: Store, today: string) {
+  const pending = milestones(data)
+    .filter((d) => !d.resolved)
+    .sort((a, b) => a.date.localeCompare(b.date));
   return students
     .map((s) => {
       const tasks = data.tasks
         .filter((t) => t.id === s.id && !t.done)
         .sort((a, b) => a.due.localeCompare(b.due));
-      const deadline = deadlines.find(
-        (d) => d.id === s.id && add(data.anchor, d.days) >= today,
-      );
-      const urgent =
-        deadline && add(data.anchor, deadline.days) <= add(today, 3);
-      const level = urgent
-        ? 0
-        : tasks.some((t) => t.due <= add(today, 3))
-          ? 1
-          : 2;
-      return { ...s, tasks, deadline, level };
+      const deadline = pending.find((d) => d.id === s.id);
+      const issue = profileIssues[s.id];
+      const verified = data.profiles?.[s.id]?.[issue?.field];
+      const missing = issue && !verified ? issue : undefined;
+      const level =
+        deadline && deadline.date <= add(today, 3)
+          ? 0
+          : missing || tasks.some((t) => t.due <= add(today, 3) || t.review)
+            ? 1
+            : 2;
+      return {
+        ...s,
+        school:
+          data.profiles?.[s.id]?.School || s.school || "School not provided",
+        tasks,
+        deadline,
+        missing,
+        verified,
+        level,
+      };
     })
     .sort(
       (a, b) =>
         a.level - b.level ||
         (a.level === 0
-          ? a.deadline!.days - b.deadline!.days
+          ? a.deadline!.date.localeCompare(b.deadline!.date)
           : (a.tasks[0]?.due || "z").localeCompare(b.tasks[0]?.due || "z")) ||
         a.id - b.id,
     );

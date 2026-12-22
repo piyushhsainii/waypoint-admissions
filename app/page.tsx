@@ -1,4 +1,5 @@
 "use client";
+import StudentPlan, { Duration } from "./StudentPlan";
 import Paginated from "./Paginated";
 import { flushSync } from "react-dom";
 import TimePicker, { type TimeField } from "./TimePicker";
@@ -35,15 +36,16 @@ import {
   CheckCircle2,
   ListChecks,
   ArrowUpRight,
-  CalendarClock,
 } from "lucide-react";
 import {
   students,
   seed,
-  withFollowUps,
+  upgrade,
+  starts,
+  bookingError,
   add,
   cases,
-  deadlines,
+  milestones,
   fmt,
   dateKey,
   relative,
@@ -52,22 +54,8 @@ import {
   type Store,
 } from "./data";
 
-const pages = [
-  "Overview",
-  "Tasks",
-  "Sessions",
-  "Overdue",
-  "Awaiting review",
-  "No session",
-];
-const icons = [
-  LayoutGrid,
-  CheckSquare,
-  CalendarDays,
-  Clock3,
-  FileText,
-  CalendarClock,
-];
+const pages = ["Overview", "Tasks", "Sessions", "Overdue", "Awaiting review"];
+const icons = [LayoutGrid, CheckSquare, CalendarDays, Clock3, FileText];
 const storage = "rounds.dashboard.v1";
 function Status({ level }: { level: number }) {
   const Icon = [Flag, Clock3, CheckCircle2][level];
@@ -166,6 +154,11 @@ export default function Dashboard() {
     [alpha, setAlpha] = useState(false);
   const [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false);
+  const [clock, setClock] = useState(0);
+  const [targetTask, setTargetTask] = useState<number | null>(null);
+  const [taskVersion, bumpTasks] = useState(0);
+  const [createdIndex, setCreatedIndex] = useState<number | null>(null);
+  const [undoTask, setUndoTask] = useState<number | null>(null);
   const [created, setCreated] = useState("");
   useEffect(() => {
     if (!created) return;
@@ -182,14 +175,15 @@ export default function Dashboard() {
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
     const now = dateKey(new Date());
+    setClock(Date.now());
     setToday(now);
     setDay(now);
     try {
       const saved = localStorage.getItem(storage);
       const prior: Store | null = saved ? JSON.parse(saved) : null;
-      const initial = prior ? withFollowUps(prior, now) : seed(now);
+      const initial = prior ? upgrade(prior, now) : seed(now);
       setData(initial);
-      if (prior && !prior.followUpsAdded) {
+      if (!prior || prior.demoVersion !== 2) {
         try {
           localStorage.setItem(storage, JSON.stringify(initial));
         } catch {
@@ -204,6 +198,7 @@ export default function Dashboard() {
     }
     let current = now;
     const tick = setInterval(() => {
+      setClock(Date.now());
       const next = dateKey(new Date());
       if (next !== current) {
         const previous = current;
@@ -211,7 +206,7 @@ export default function Dashboard() {
         setToday(next);
         setDay((d) => (d === previous ? next : d));
       }
-    }, 60000);
+    }, 15000);
     function keys(e: KeyboardEvent) {
       if (
         (e.metaKey || e.ctrlKey) &&
@@ -236,20 +231,16 @@ export default function Dashboard() {
   const sessions = [...data.sessions].sort((a, b) =>
     (a.date + a.time).localeCompare(b.date + b.time),
   );
-  const nextSessions = sessions.filter((s) => s.date >= today);
-  const due = deadlines
-    .map((d) => ({ ...d, date: add(data.anchor, d.days) }))
-    .filter((d) => d.date >= today);
-  const todays = sessions.filter((s) => s.date === today);
-  const byPage = all.filter((s) =>
-    page === 3
-      ? s.tasks.some((t) => t.due < today)
-      : page === 4
-        ? s.tasks.some((t) => t.me && /review|feedback/i.test(t.title))
-        : page === 5
-          ? !nextSessions.some((t) => s.id === t.id)
-          : true,
+  const nextSessions = sessions.filter(
+    (s) => !s.cancelled && starts(s) > clock,
   );
+  const due = milestones(data)
+    .filter((d) => !d.resolved)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const todays = sessions.filter((s) => s.date === today && !s.cancelled);
+  const overdue = all.filter((s) => s.tasks.some((t) => t.due < today));
+  const awaiting = all.filter((s) => s.tasks.some((t) => t.me && t.review));
+  const byPage = page === 3 ? overdue : page === 4 ? awaiting : all;
   const match = (idx: number) =>
     students[idx].name.toLowerCase().includes(query.trim().toLowerCase());
   const pool = byPage.filter(
@@ -261,18 +252,6 @@ export default function Dashboard() {
   const rows = pool.filter((s) =>
     active === 3 ? s.level < 2 : active === -1 || active === s.level,
   );
-  if (active >= 0)
-    rows.sort((a, b) =>
-      (
-        a.tasks[0]?.due ||
-        (a.deadline && add(data.anchor, a.deadline.days)) ||
-        "z"
-      ).localeCompare(
-        b.tasks[0]?.due ||
-          (b.deadline && add(data.anchor, b.deadline.days)) ||
-          "z",
-      ),
-    );
   if (alpha) rows.sort((a, b) => a.name.localeCompare(b.name));
   const total = all.length,
     attention = all.filter((s) => s.level < 2).length;
@@ -289,6 +268,7 @@ export default function Dashboard() {
     setStage("");
     setOwner("");
     setActive(-1);
+    setTargetTask(null);
     setQuery("");
     setAlpha(false);
   }
@@ -300,11 +280,13 @@ export default function Dashboard() {
     window.scrollTo(0, 0);
   }
   function close() {
+    setUndoTask(null);
     setModal("");
     setReview(false);
     setForm("");
   }
   function open(idx: number, mode = "", weekly = false) {
+    setUndoTask(null);
     setId(idx);
     setForm(mode);
     setReview(weekly);
@@ -354,7 +336,7 @@ export default function Dashboard() {
           <X />
         </button>
       </div>
-      {["Workspace", "Saved views"].map((name, j) => (
+      {["Workspace", "Follow-ups"].map((name, j) => (
         <section className="navblock" key={name}>
           <small>{name}</small>
           {pages.map((p, i) => {
@@ -369,13 +351,8 @@ export default function Dashboard() {
                 <Icon className={"nav" + i} />
                 {p}
 
-                {i === 3 && (
-                  <em>
-                    {
-                      all.filter((s) => s.tasks.some((t) => t.due < today))
-                        .length
-                    }
-                  </em>
+                {i >= 3 && (
+                  <em>{i === 3 ? overdue.length : awaiting.length}</em>
                 )}
               </button>
             );
@@ -383,6 +360,15 @@ export default function Dashboard() {
         </section>
       ))}
       <div className="sidefoot">
+        <button
+          className="resetDemo"
+          onClick={() => {
+            setMobile(false);
+            setModal("reset");
+          }}
+        >
+          Reset demo
+        </button>
         <div className="account">
           <span className="avatar av3">SM</span>
           <div>
@@ -399,7 +385,8 @@ export default function Dashboard() {
       today={today}
       day={day}
       setDay={setDay}
-      sessions={sessions}
+      sessions={sessions.filter((s) => !s.cancelled)}
+      clock={clock}
       data={data}
       open={open}
       showAll={(type) => {
@@ -452,12 +439,19 @@ export default function Dashboard() {
               ref={search}
               value={query}
               onChange={(e) => {
+                setTargetTask(null);
                 setQuery(e.target.value);
                 setShowAgenda(false);
               }}
             />
             {query ? (
-              <button aria-label="Clear search" onClick={() => setQuery("")}>
+              <button
+                aria-label="Clear search"
+                onClick={() => {
+                  setTargetTask(null);
+                  setQuery("");
+                }}
+              >
                 <X size={15} />
               </button>
             ) : (
@@ -475,6 +469,7 @@ export default function Dashboard() {
           </button>
         </div>
         <div className="content">
+          {page === 1 && <h1 className="srOnly">Tasks</h1>}
           {page !== 1 && (
             <div className="intro">
               <div className="overviewTitle">
@@ -489,7 +484,9 @@ export default function Dashboard() {
                     <b>{Number(today.slice(-2))}</b>
                   </time>
                 )}
-                <h1>{page === 0 ? "Good morning, Doctor" : pages[page]}</h1>
+                <h1 className={page === 2 ? "srOnly" : ""}>
+                  {page === 0 ? "Welcome, Sarah" : pages[page]}
+                </h1>
                 {page === 0 && (
                   <div className="summary">
                     <button
@@ -556,13 +553,14 @@ export default function Dashboard() {
             {page === 2 ? (
               <Upcoming
                 key={query}
-                sessions={nextSessions.filter((s) => match(s.id))}
+                sessions={sessions.filter((s) => match(s.id))}
+                clock={clock}
                 roster={all}
                 today={today}
-                anchor={data.anchor}
                 time={time}
                 open={open}
                 create={(idx) => {
+                  setUndoTask(null);
                   setId(idx);
                   setModal("task");
                 }}
@@ -574,15 +572,14 @@ export default function Dashboard() {
                     ),
                   })
                 }
-                booked={(original, date, start) =>
-                  data.sessions.some(
-                    (s) =>
-                      s !== original && s.date === date && s.time === start,
-                  )
+                validate={(original, updated) =>
+                  bookingError(data.sessions, updated, original)
                 }
               />
             ) : page === 1 ? (
               <TaskList
+                key={taskVersion}
+                target={targetTask}
                 tasks={data.tasks}
                 today={today}
                 query={query}
@@ -651,11 +648,22 @@ export default function Dashboard() {
                 >
                   {(batch) =>
                     batch.map((s) => {
-                      const task = s.tasks[0],
-                        deadline = s.deadline;
-                      const when =
-                        task?.due ||
-                        (deadline && add(data.anchor, deadline.days));
+                      const deadline = s.deadline;
+                      const task =
+                        page === 4
+                          ? s.tasks.find((t) => t.me && t.review)
+                          : s.tasks[0];
+                      const mainDeadline =
+                        deadline && page < 3 && (s.level === 0 || !task);
+                      const when = mainDeadline ? deadline.date : task?.due;
+                      const reason =
+                        deadline && s.level === 0
+                          ? deadline.date < today
+                            ? "Needs confirmation"
+                            : deadline.label +
+                              " · " +
+                              relative(deadline.date, today)
+                          : "";
                       return (
                         <button
                           key={s.id}
@@ -666,24 +674,53 @@ export default function Dashboard() {
                             <Avatar id={s.id} />
                             <div>
                               <strong>{s.name}</strong>
-                              <p>{s.stage}</p>
+                              <p>
+                                {s.stage}
+                                {s.missing && (
+                                  <span className="missingFlag">
+                                    {" "}
+                                    · Check{" "}
+                                    {s.missing.field.replace(
+                                      /^([A-Z])([a-z])/,
+                                      (_, a, b) => a.toLowerCase() + b,
+                                    )}
+                                  </span>
+                                )}
+                              </p>
                             </div>
                           </div>
                           <Status level={s.level} />
                           <div className="action">
                             <strong>
-                              {task?.title ||
-                                deadline?.label ||
-                                "No open tasks"}
+                              {mainDeadline
+                                ? deadline.label
+                                : task?.title || "No open tasks"}
                             </strong>
                             <p>
-                              {task
-                                ? task.me
-                                  ? "Assigned to you"
-                                  : "Waiting on student"
-                                : deadline
-                                  ? "Upcoming deadline"
-                                  : "All caught up"}
+                              {mainDeadline
+                                ? deadline.date < today
+                                  ? "Needs confirmation"
+                                  : task
+                                    ? (task.due < today
+                                        ? relative(task.due, today)
+                                        : "Next") +
+                                      " · " +
+                                      task.title
+                                    : "Upcoming deadline"
+                                : [
+                                    task
+                                      ? task.review
+                                        ? "Awaiting your review"
+                                        : task.me
+                                          ? "Assigned to you"
+                                          : "Waiting on student"
+                                      : s.missing
+                                        ? "Confirm information"
+                                        : "All caught up",
+                                    reason,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
                             </p>
                           </div>
                           <span
@@ -708,7 +745,11 @@ export default function Dashboard() {
                 </Paginated>
                 {!rows.length && (
                   <div className="empty">
-                    No matching students.{" "}
+                    {!pool.length && !query && !owner && !stage && page >= 3
+                      ? page === 3
+                        ? "No overdue tasks."
+                        : "No submissions awaiting review."
+                      : "No matching students."}{" "}
                     <button onClick={clear}>Clear filters</button>
                   </div>
                 )}
@@ -719,7 +760,7 @@ export default function Dashboard() {
                 {agenda}
                 <section className="card">
                   <header>
-                    <h2>Upcoming deadlines</h2>
+                    <h2>Open deadlines</h2>
                     <button
                       aria-label="All deadlines"
                       onClick={() => setModal("deadlines")}
@@ -727,9 +768,9 @@ export default function Dashboard() {
                       <ArrowUpRight />
                     </button>
                   </header>
-                  {due.slice(0, 4).map((d) => (
+                  {due.slice(0, 4).map((d, i) => (
                     <button
-                      key={d.id}
+                      key={i}
                       className="deadline"
                       onClick={() => open(d.id)}
                     >
@@ -738,15 +779,16 @@ export default function Dashboard() {
                         <b>{Number(d.date.slice(-2))}</b>
                       </div>
                       <div>
-                        <strong>{d.label}</strong>
+                        <strong>
+                          {d.date < today ? "Confirm · " : ""}
+                          {d.label}
+                        </strong>
                         <p>{students[d.id].name}</p>
                       </div>
                       <ChevronRight size={15} />
                     </button>
                   ))}
-                  {!due.length && (
-                    <p className="empty">No upcoming deadlines.</p>
-                  )}
+                  {!due.length && <p className="empty">No open deadlines.</p>}
                 </section>
               </div>
             )}
@@ -796,13 +838,42 @@ export default function Dashboard() {
           </form>
         </Sheet>
       )}
+      {modal === "reset" && (
+        <Sheet label="Reset demo" close={close}>
+          <p>
+            This replaces the records in this browser with 36 fresh fictional
+            profiles, including overdue tasks, submissions and missing
+            information. Your local edits and weekly progress will be lost.
+          </p>
+          <footer>
+            <button onClick={close}>Cancel</button>
+            <button
+              className="primary"
+              onClick={() => {
+                save(seed(today));
+                setCreated("");
+                setDay(today);
+                resetSchedule((v) => v + 1);
+                close();
+                go(0);
+              }}
+            >
+              Reset demo data
+            </button>
+          </footer>
+        </Sheet>
+      )}
       {modal === "deadlines" && (
         <Sheet label="Application deadlines" close={close}>
-          {deadlines.map((d) => (
-            <button className="event" key={d.id} onClick={() => open(d.id)}>
-              <time>{fmt(add(data.anchor, d.days))}</time>
+          {!due.length && <p>No outstanding deadlines.</p>}
+          {due.map((d, i) => (
+            <button className="event" key={i} onClick={() => open(d.id)}>
+              <time>{fmt(d.date)}</time>
               <div>
-                <strong>{d.label}</strong>
+                <strong>
+                  {d.date < today ? "Confirm · " : ""}
+                  {d.label}
+                </strong>
                 <p>{students[d.id].name}</p>
               </div>
               <ChevronRight />
@@ -834,17 +905,33 @@ export default function Dashboard() {
         <div role="status" className="taskToast">
           <CheckCircle2 />
           {created}
+          {createdIndex !== null && (
+            <button
+              onClick={() => {
+                go(1);
+                bumpTasks((v) => v + 1);
+                setTargetTask(createdIndex);
+                setQuery(data.tasks[createdIndex].title);
+                setCreated("");
+                setCreatedIndex(null);
+              }}
+            >
+              View task
+            </button>
+          )}
         </div>
       )}
       {modal === "task" && (
         <Sheet centered label="Create new task" close={close}>
           <TaskWizard
+            profiles={data.profiles}
             today={today}
             initial={page === 2 ? id : null}
             close={close}
             create={(task) => {
               save({ ...data, tasks: [...data.tasks, task] });
               close();
+              setCreatedIndex(data.tasks.length);
               setCreated("Task created for " + students[task.id].name);
             }}
           />
@@ -887,16 +974,14 @@ export default function Dashboard() {
             </div>
           </div>
           <Status level={student.level} />
-          {student.level === 1 && (
-            <p className="notice">
-              Open work is overdue or due within three days.
-            </p>
-          )}
-          {student.deadline && (
-            <p className="notice">
-              {student.deadline.label} ·{" "}
-              {relative(add(data.anchor, student.deadline.days), today)}
-            </p>
+          {!form && (
+            <StudentPlan
+              key={id}
+              id={id}
+              today={today}
+              data={data}
+              save={save}
+            />
           )}
           {form ? (
             <form
@@ -916,7 +1001,8 @@ export default function Dashboard() {
                         title,
                         due: date,
                         done: false,
-                        me: f.get("owner") === "Me",
+                        me: f.get("owner") !== "Student",
+                        review: f.get("owner") === "Awaiting review",
                       },
                     ],
                   });
@@ -925,23 +1011,19 @@ export default function Dashboard() {
                     timeField.current?.report("Choose a start time.");
                     return;
                   }
-                  if (
-                    data.sessions.some(
-                      (s) => s.date === date && s.time === timeStr,
-                    )
-                  ) {
-                    timeField.current?.report(
-                      "Another session starts at this time.",
-                    );
+                  const candidate = {
+                    id,
+                    title,
+                    date,
+                    time: timeStr,
+                    duration: Number(f.get("duration")),
+                  };
+                  const error = bookingError(data.sessions, candidate);
+                  if (error) {
+                    timeField.current?.report(error);
                     return;
                   }
-                  save({
-                    ...data,
-                    sessions: [
-                      ...data.sessions,
-                      { id, title, date, time: timeStr },
-                    ],
-                  });
+                  save({ ...data, sessions: [...data.sessions, candidate] });
                 }
                 setForm("");
               }}
@@ -967,11 +1049,17 @@ export default function Dashboard() {
                   Assigned to
                   <select name="owner">
                     <option>Me</option>
+                    <option value="Awaiting review">
+                      Me · Awaiting review
+                    </option>
                     <option>Student</option>
                   </select>
                 </label>
               ) : (
-                <TimePicker ref={timeField} />
+                <>
+                  <TimePicker ref={timeField} />
+                  <Duration />
+                </>
               )}
               <footer>
                 <button type="button" onClick={() => setForm("")}>
@@ -992,20 +1080,28 @@ export default function Dashboard() {
               {data.tasks.map(
                 (t, i) =>
                   t.id === id && (
-                    <label key={i} className="task">
-                      <input
-                        type="checkbox"
-                        checked={t.done}
-                        onChange={() => toggle(i)}
-                      />
+                    <div key={i} className="task">
                       <div>
                         <strong>{t.title}</strong>
                         <p>
-                          {t.me ? "Me" : "Student"} ·{" "}
+                          {t.review ? "For review" : t.me ? "Me" : "Student"} ·{" "}
                           {t.done ? "Completed" : relative(t.due, today)}
                         </p>
                       </div>
-                    </label>
+                      <button
+                        className="text"
+                        onClick={() => {
+                          toggle(i);
+                          setUndoTask(undoTask === i ? null : i);
+                        }}
+                      >
+                        {undoTask === i
+                          ? "Undo"
+                          : t.done
+                            ? "Reopen"
+                            : "Complete"}
+                      </button>
+                    </div>
                   ),
               )}
               <header>
@@ -1031,6 +1127,20 @@ export default function Dashboard() {
               {!nextSessions.some((s) => s.id === id) && (
                 <p>No session booked.</p>
               )}
+              {sessions
+                .filter(
+                  (s) => s.id === id && !s.cancelled && starts(s) <= clock,
+                )
+                .slice(-2)
+                .reverse()
+                .map((s) => (
+                  <div className="caseNote" key={s.date + s.time}>
+                    <strong>
+                      Past · {s.title} · {fmt(s.date)}
+                    </strong>
+                    <p>{s.notes || "No notes recorded"}</p>
+                  </div>
+                ))}
               {review && (
                 <footer>
                   <button onClick={close}>Save and exit</button>

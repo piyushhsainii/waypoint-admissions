@@ -5,6 +5,7 @@ import { type Task, students, relative, fmt } from "./data";
 import "./tasks.css";
 
 type Props = {
+  target: number | null;
   tasks: Task[];
   today: string;
   query: string;
@@ -14,6 +15,7 @@ type Props = {
 };
 type Change = { indices: number[]; done: boolean };
 export default function TaskList({
+  target,
   tasks,
   today,
   query,
@@ -31,7 +33,7 @@ export default function TaskList({
   }, [change]);
   useEffect(() => {
     setSelected([]);
-  }, [query, view]);
+  }, [query, view, tasks]);
   const visible = tasks
     .map((t, index) => ({ ...t, index }))
     .filter(
@@ -41,7 +43,13 @@ export default function TaskList({
           v.toLowerCase().includes(query.trim().toLowerCase()),
         ),
     )
-    .sort((a, b) => a.due.localeCompare(b.due));
+    .sort((a, b) =>
+      a.index === target
+        ? -1
+        : b.index === target
+          ? 1
+          : a.due.localeCompare(b.due),
+    );
   const chosen = visible.filter((t) => selected.includes(t.index));
   const done = chosen[0]?.done;
   function apply(indices: number[], value: boolean, undo = false) {
@@ -172,7 +180,13 @@ export default function TaskList({
                         >
                           <strong>{t.title}</strong>
                           <span>{student}</span>
-                          <span>{t.me ? "You" : "Student"}</span>
+                          <span>
+                            {t.review
+                              ? "You · Review"
+                              : t.me
+                                ? "You"
+                                : "Student"}
+                          </span>
                           <time
                             className={
                               !completed && t.due < today ? "late" : ""
