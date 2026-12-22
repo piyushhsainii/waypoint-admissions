@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import DatePicker from "./DatePicker";
 import Avatar from "./Avatar";
 import TaskWizard from "./TaskWizard";
@@ -122,15 +123,35 @@ export default function Dashboard() {
   const [today, setToday] = useState(""),
     [data, setData] = useState<Store | null>(null);
   const [dark, setDark] = useState(false);
-  function toggleTheme() {
-    const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    setDark(!dark);
-    try {
-      localStorage.setItem("rounds.theme", theme);
-    } catch {
-      setWarning("Your theme will last for this visit only.");
+  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
+    const root = document.documentElement;
+    function applyTheme() {
+      const theme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = theme;
+      flushSync(() => setDark(theme === "dark"));
+      try {
+        localStorage.setItem("rounds.theme", theme);
+      } catch {
+        setWarning("Your theme will last for this visit only.");
+      }
     }
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      applyTheme();
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, innerWidth - x),
+      Math.max(y, innerHeight - y),
+    );
+    root.style.setProperty("--wipe-center", x + "px " + y + "px");
+    root.style.setProperty("--wipe-radius", Math.ceil(radius) + "px");
+    document.startViewTransition(applyTheme);
   }
   const [scheduleVersion, resetSchedule] = useState(0);
   const [showAgenda, setShowAgenda] = useState(false);

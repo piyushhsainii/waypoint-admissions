@@ -13,7 +13,7 @@
 }
 .upcoming .event[aria-expanded="true"],
 .upcoming .fold {
-  background: light-dark(#f8f8f8, #292929);
+  background: light-dark(#f8f8f8, #1c1c1c);
 }
 .upcoming article:nth-of-type(3n + 2) .event div {
   border-color: #43b396;

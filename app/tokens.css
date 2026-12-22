@@ -12,7 +12,7 @@
   --primary-action: #090909;
   --on-primary: #fff;
   --accent: var(--primary-action);
-  --highlight: light-dark(#efefef, #353535);
+  --highlight: light-dark(#efefef, #262626);
   --accent-text: var(--accent);
   --urgent: #e52e6e;
   --urgent-bg: #fff3f7;

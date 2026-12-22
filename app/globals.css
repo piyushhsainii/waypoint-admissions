@@ -48,7 +48,7 @@ button {
     transform 0.15s;
 }
 button:hover {
-  background: light-dark(#f4f4f7, #303039);
+  background: light-dark(#f4f4f7, #202020);
 }
 button:active {
   transform: scale(0.99);
@@ -100,7 +100,7 @@ aside {
   inset: 0 auto 0 0;
   width: var(--side);
   border-right: 1px solid var(--line);
-  background: light-dark(#fcfcfd, #19191f);
+  background: light-dark(#fcfcfd, #000000);
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -141,12 +141,12 @@ aside {
   letter-spacing: 0.055em;
   font-size: 11px;
   font-weight: 570;
-  color: light-dark(#83838d, #a7a7b6);
+  color: light-dark(#83838d, #aaaaaa);
 }
 .navblock button {
   width: 100%;
   justify-content: flex-start;
-  color: light-dark(#5c5c67, #ccccd8);
+  color: light-dark(#5c5c67, #d0d0d0);
   gap: 11px;
   height: 39px;
   padding: 0 11px;
@@ -154,7 +154,7 @@ aside {
   font-weight: 475;
 }
 .navblock svg {
-  color: light-dark(#85858e, #b3b3c0);
+  color: light-dark(#85858e, #b8b8b8);
 }
 .navblock .current {
   background: var(--highlight);
@@ -181,7 +181,7 @@ em {
 }
 .navblock em {
   margin-left: auto;
-  background: light-dark(#eeeef1, #34343e);
+  background: light-dark(#eeeef1, #242424);
   line-height: 20px;
   padding: 0 6px;
   border-radius: 6px;
@@ -240,7 +240,7 @@ main {
 .search,
 .border {
   background: var(--surface);
-  border: 1px solid light-dark(#e1e1e6, #41414d);
+  border: 1px solid light-dark(#e1e1e6, #333333);
   border-radius: 8px;
   box-shadow: 0 1px 2px #10102408;
   height: 36px;
@@ -336,7 +336,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 2px;
-  background: light-dark(#f4f4f6, #17171e);
+  background: light-dark(#f4f4f6, #111111);
   padding: 4px;
   border-radius: 10px;
   overflow-x: auto;
@@ -355,7 +355,7 @@ h1 {
   padding: 0 10px;
 }
 .tabs button:hover {
-  background: light-dark(#ebebef, #34343e);
+  background: light-dark(#ebebef, #242424);
 }
 .tabs button[aria-pressed="true"] {
   background: var(--surface);
@@ -368,7 +368,7 @@ h1 {
   line-height: 17px;
   padding: 0 4px;
   border-radius: 5px;
-  background: light-dark(#e9e9ed, #41414f);
+  background: light-dark(#e9e9ed, #303030);
 }
 .tabs [aria-pressed="true"] em {
   color: var(--accent-text);
@@ -391,11 +391,11 @@ h1 {
   align-items: center;
   padding: 0 20px;
   border-radius: 0;
-  border-top: 1px solid light-dark(#efeff2, #34343e);
+  border-top: 1px solid light-dark(#efeff2, #242424);
 }
 .headings {
   height: 41px;
-  background: light-dark(#fafafb, #24242d);
+  background: light-dark(#fafafb, #121212);
   color: light-dark(#696973, #c4c4d0);
   font-weight: 510;
   font-size: 12px;
@@ -412,7 +412,7 @@ h1 {
 .person:hover,
 .event:hover,
 .deadline:hover {
-  background: light-dark(#f8f8f8, #292929);
+  background: light-dark(#f8f8f8, #1c1c1c);
 }
 .person:focus-visible {
   outline-offset: -3px;
@@ -758,7 +758,7 @@ header button {
     height: 37px;
     padding: 0 9px;
     font-size: 12px;
-    background: light-dark(#f5f5f7, #2a2a35);
+    background: light-dark(#f5f5f7, #171717);
   }
   .tabs button[aria-pressed="true"] {
     background: var(--highlight);
@@ -907,7 +907,7 @@ form select,
 form input {
   height: 42px;
   background: var(--surface);
-  border: 1px solid light-dark(#dcdce0, #464654);
+  border: 1px solid light-dark(#dcdce0, #383838);
   border-radius: 8px;
   padding: 0 10px;
   font-weight: 420;
@@ -1066,7 +1066,7 @@ form input {
   padding: 2px 0 3px;
 }
 .summary {
-  border-left: 1px solid light-dark(#dddde4, #40404a);
+  border-left: 1px solid light-dark(#dddde4, #333333);
   padding-left: 16px;
   margin-left: 4px;
   gap: 9px;
@@ -1302,11 +1302,11 @@ form input {
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #141419;
-  --surface: #1e1e26;
-  --ink: #f3f3f8;
-  --line: #353540;
-  --secondary: #afafbf;
+  --canvas: #000000;
+  --surface: #080808;
+  --ink: #f5f5f5;
+  --line: #292929;
+  --secondary: #b5b5b5;
 
   --urgent-bg: #402235;
   --primary-action: #fafafa;
@@ -1316,7 +1316,7 @@ form input {
   filter: brightness(0.9);
 }
 [data-theme="dark"] .search input::placeholder {
-  color: #a9a9b8;
+  color: #aaaaaa;
 }
 .bar .themeSwitch {
   flex: none;
@@ -1328,7 +1328,7 @@ form input {
   color: var(--ink);
 }
 .bar .themeSwitch:hover {
-  background: light-dark(#f4f4f8, #303039);
+  background: light-dark(#f4f4f8, #202020);
 }
 .bar .themeSwitch svg {
   animation: themeIcon 0.22s var(--ease-smooth-out);
@@ -1420,5 +1420,27 @@ form input {
   }
   .overviewTitle h1 {
     font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition * {
+    transition: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: themeWipe 520ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+@keyframes themeWipe {
+  from {
+    clip-path: circle(0 at var(--wipe-center));
+  }
+  to {
+    clip-path: circle(var(--wipe-radius) at var(--wipe-center));
   }
 }
