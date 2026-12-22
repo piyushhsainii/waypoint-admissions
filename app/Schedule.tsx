@@ -215,7 +215,7 @@ export default function Schedule({
               }}
             >
               <Icon />
-              {v} <span className="kindCount">{count}</span>
+              <span className="kindCount">({count})</span> {v}
             </button>
           );
         })}
