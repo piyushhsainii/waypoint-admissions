@@ -15,9 +15,12 @@ Run `npm run check` for TypeScript and `node --test dashboard.test.mjs` for prio
 3. Reload and resume. Review always covers the full roster regardless of list filters. Progress starts over each Monday in the browser’s local calendar.
 4. Open Tasks to distinguish counselor work from student work. Select tasks with the checkboxes to complete or reopen a batch. Use the row action for a single task. Undo reverses the last change for 5.5 seconds.
 
-## Demo assumptions
+## Demo and verification
 
-- Deadlines in the next three calendar days including today are urgent. Otherwise an open task due within three days or overdue warrants follow-up. Other cases are on track. These are illustrative defaults. Completing a task leaves an upcoming deadline visible.
-- Dates are anchored to first visit. Times use the browser’s local time. The agenda includes the full day. Booking rejects matching start times but does not model durations.
-- The browser stores demo changes under rounds.dashboard.v1. A new browser profile starts fresh. There is no server database or multi-user synchronization. Use fictional data only.
-- This first iteration covers the dashboard. Essay editing, AMCAS coaching, application review and full calendar management are outside its scope.
+- Follow-ups counts students once per list. Overdue includes either owner's unfinished tasks before today. Awaiting review includes open counselor work marked for review. To add one, choose Me / Awaiting review in the task form. The demo does not upload or verify documents.
+- Fresh data has 5 overdue and 8 awaiting review. A one-time upgrade appends records without reopening completed tasks. Reset demo in the sidebar asks before replacing local edits, confirmed information and weekly progress.
+- Search Lucas Walker for a missing school, Rohan Shah for a missing score, Ana Silva for missing degree intent, Ethan Lee for conflicting MCAT dates and Daniel Rivera for stale hours. Open the profile to confirm information.
+- Urgent covers unresolved milestones through three days from today, including earlier dates. Follow up covers open reviews, missing information and tasks due through the same window. Other students are on track. A deadline can be resolved, reopened or rescheduled independently of tasks.
+- Session times follow the browser clock. Durations default to 30 minutes. Sessions rejects past and overlapping bookings. History includes already started and cancelled sessions. Overview shows the whole day except cancellations.
+- Run `node --test dashboard.test.mjs` for the data rules. For browser regression tests, install Playwright locally with `npm install --no-save --package-lock=false playwright` and use an installed Chrome browser. Start the app, set BASE_URL to its local address (defaults to http://127.0.0.1:3219), then run `node regression.cjs`. The test uses an isolated browser context and a simulated date.
+- This is a single-counselor prototype. Changes use localStorage under rounds.dashboard.v1. Use fictional data only. There is no external calendar, document editor or messaging backend.
