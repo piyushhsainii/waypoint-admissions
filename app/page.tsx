@@ -2,6 +2,8 @@
 import PriorityPills from "./PriorityPills";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
+  Moon,
+  Sun,
   PanelLeft,
   LayoutGrid,
   Users,
@@ -124,6 +126,17 @@ export default function Dashboard() {
   const [taskView, setTaskView] = useState("All tasks");
   const [today, setToday] = useState(""),
     [data, setData] = useState<Store | null>(null);
+  const [dark, setDark] = useState(false);
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try {
+      localStorage.setItem("rounds.theme", theme);
+    } catch {
+      setWarning("Your theme will last for this visit only.");
+    }
+  }
   const [showAgenda, setShowAgenda] = useState(false);
   const [page, setPage] = useState(0),
     [active, setActive] = useState(-1),
@@ -141,6 +154,7 @@ export default function Dashboard() {
     [warning, setWarning] = useState("");
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
     const now = dateKey(new Date());
     setToday(now);
     setDay(now);
@@ -459,6 +473,15 @@ export default function Dashboard() {
               <kbd>Ctrl K</kbd>
             )}
           </label>
+          <button
+            className="themeSwitch"
+            aria-label="Dark mode"
+            aria-pressed={dark}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+            onClick={toggleTheme}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
         </div>
         <div className="content">
           <div className="intro">
