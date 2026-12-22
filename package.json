@@ -2,22 +2,23 @@
   "name": "rounds",
   "private": true,
   "scripts": {
-    "dev": "node node_modules/next/dist/bin/next dev --webpack",
-    "build": "node node_modules/next/dist/bin/next build --webpack",
-    "start": "node node_modules/next/dist/bin/next start",
-    "check": "node node_modules/typescript/bin/tsc --noEmit"
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "lucide-react": "^0.562.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.562.0",
-    "@fontsource-variable/inter": "^5.2.5"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
+    "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/node": "^24"
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0"
   }
 }

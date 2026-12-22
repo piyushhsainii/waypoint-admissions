@@ -1,30 +1,64 @@
 /* Rounds • screenshot-derived colors, normalized for compression.
    Type, CSS dimensions, motion and darker label colors are proposed. */
 :root {
-  --canvas:#fafafa; --sidebar:#fcfcfc; --surface:#ffffff;
-  --selected:#f3f3f3; --line:#e6e6e6;
-  --ink:#222222; --secondary:#696969; --decorative-icon:#a1a1a1;
-  --primary-action:#22222a; --on-primary:#fff;
-  --accent:#5f5eff; --accent-text:#4844cf;
-  --urgent:#e52e6e; --urgent-bg:#fff3f7; --urgent-text:#a3184d;
-  --due:#f59e0b; --due-bg:#fff8ef; --due-text:#884900;
-  --review:#0c83e4; --review-bg:#f1f8fe; --review-text:#075da3;
-  --on-track:#39a071; --on-track-bg:#effaf4; --on-track-text:#146c46;
-  --ui-font:Inter, "Segoe UI", system-ui, sans-serif;
-  --meta:400 13px/18px var(--ui-font);
-  --body:400 14px/20px var(--ui-font);
-  --student:600 15px/21px var(--ui-font);
-  --section:600 18px/24px var(--ui-font);
-  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px;
-  --sidebar-width:248px; --control-height:32px; --card-padding:16px;
-  --chip-radius:6px; --control-radius:8px; --card-radius:12px;
-  --raised:0 1px 3px rgb(0 0 0 / 10%);
-  --duration-quick:150ms; --duration-fast:250ms; --duration-medium:350ms;
-  --duration-slow:400ms; --ease-smooth-out:cubic-bezier(.22,1,.36,1);
+  --canvas: #fafafa;
+  --sidebar: #fcfcfc;
+  --surface: #ffffff;
+  --selected: #f3f3f3;
+  --line: #e6e6e6;
+  --ink: #222222;
+  --secondary: #696969;
+  --decorative-icon: #a1a1a1;
+  --primary-action: #22222a;
+  --on-primary: #fff;
+  --accent: #5f5eff;
+  --accent-text: #4844cf;
+  --urgent: #e52e6e;
+  --urgent-bg: #fff3f7;
+  --urgent-text: #a3184d;
+  --due: #f59e0b;
+  --due-bg: #fff8ef;
+  --due-text: #884900;
+  --review: #0c83e4;
+  --review-bg: #f1f8fe;
+  --review-text: #075da3;
+  --on-track: #39a071;
+  --on-track-bg: #effaf4;
+  --on-track-text: #146c46;
+  --ui-font: Inter, "Segoe UI", system-ui, sans-serif;
+  --meta: 400 13px/18px var(--ui-font);
+  --body: 400 14px/20px var(--ui-font);
+  --student: 600 15px/21px var(--ui-font);
+  --section: 600 18px/24px var(--ui-font);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --sidebar-width: 248px;
+  --control-height: 32px;
+  --card-padding: 16px;
+  --chip-radius: 6px;
+  --control-radius: 8px;
+  --card-radius: 12px;
+  --raised: 0 1px 3px rgb(0 0 0 / 10%);
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (max-width: 48rem) {
-  :root { --control-height:44px; --input-size:16px; }
+  :root {
+    --control-height: 44px;
+    --input-size: 16px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --duration-quick:0ms; --duration-fast:0ms; --duration-medium:0ms; --duration-slow:0ms; }
+  :root {
+    --duration-quick: 0ms;
+    --duration-fast: 0ms;
+    --duration-medium: 0ms;
+    --duration-slow: 0ms;
+  }
 }
