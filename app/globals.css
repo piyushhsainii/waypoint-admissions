@@ -578,46 +578,6 @@ header button {
   height: 30px;
   color: light-dark(#72727d, #c3c3d2);
 }
-.week {
-  display: flex;
-  justify-content: space-between;
-  gap: 2px;
-  margin: 0 14px 10px;
-}
-.week button {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  color: light-dark(#7a7a85, #b8b8c5);
-  font-size: 11px;
-  font-weight: 510;
-  line-height: 1;
-  gap: 7px;
-  padding: 8px 0 6px;
-  border-radius: 9px;
-}
-.week b {
-  font-size: 14px;
-  color: var(--ink);
-}
-.week i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-}
-.dot {
-  background: var(--accent);
-}
-.week [aria-pressed="true"] {
-  background: var(--accent);
-  color: #fff;
-}
-.week [aria-pressed="true"] b {
-  color: white;
-}
-.week [aria-pressed="true"] .dot {
-  background: white;
-}
 .event,
 .deadline,
 .task {
@@ -650,19 +610,6 @@ header button {
 }
 .event:nth-of-type(3n) div {
   border-color: #ecab54;
-}
-.footlink {
-  width: 100%;
-  border-radius: 0;
-  border-top: 1px solid var(--line);
-  color: var(--accent-text);
-  height: 47px;
-  margin-top: 5px;
-  font-size: 13px;
-  font-weight: 530;
-}
-.footlink svg {
-  width: 15px;
 }
 .deadline {
   padding-block: 11px;
@@ -898,9 +845,7 @@ header button {
   .rail {
     grid-template-columns: 1fr;
   }
-  .week button {
-    min-height: 57px;
-  }
+
   .event,
   .deadline {
     padding-inline: 20px;

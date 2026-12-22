@@ -1,4 +1,5 @@
 "use client";
+import Schedule from "./Schedule";
 import PriorityPills from "./PriorityPills";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
@@ -14,7 +15,6 @@ import {
   FileText,
   Search,
   ChevronRight,
-  ChevronLeft,
   CircleAlert,
   Plus,
   SlidersHorizontal,
@@ -137,6 +137,7 @@ export default function Dashboard() {
       setWarning("Your theme will last for this visit only.");
     }
   }
+  const [scheduleVersion, resetSchedule] = useState(0);
   const [showAgenda, setShowAgenda] = useState(false);
   const [page, setPage] = useState(0),
     [active, setActive] = useState(-1),
@@ -239,8 +240,6 @@ export default function Dashboard() {
       ),
     );
   if (alpha) rows.sort((a, b) => a.name.localeCompare(b.name));
-  const dayList = sessions.filter((s) => s.date === day);
-  const weekStart = add(day, -((new Date(day + "T12:00").getDay() + 6) % 7));
   const total = all.length,
     attention = all.filter((s) => s.level < 2).length;
   function save(value: Store) {
@@ -383,47 +382,22 @@ export default function Dashboard() {
       </button>
     ));
   const agenda = (
-    <section className="card schedule">
-      <header>
-        <h2>{day === today ? "Today’s sessions" : fmt(day) + " sessions"}</h2>
-        <div>
-          <button
-            aria-label="Previous week"
-            onClick={() => setDay(add(day, -7))}
-          >
-            <ChevronLeft />
-          </button>
-          <button aria-label="Next week" onClick={() => setDay(add(day, 7))}>
-            <ChevronRight />
-          </button>
-        </div>
-      </header>
-      <div className="week">
-        {Array.from({ length: 7 }, (_, i) => {
-          const d = add(weekStart, i);
-          return (
-            <button
-              key={d}
-              aria-label={fmt(d)}
-              aria-pressed={d === day}
-              onClick={() => setDay(d)}
-            >
-              {fmt(d, { weekday: "short" }).slice(0, 1)}
-              <b>{Number(d.slice(-2))}</b>
-              <i className={sessions.some((s) => s.date === d) ? "dot" : ""} />
-            </button>
-          );
-        })}
-      </div>
-      {events(dayList)}
-      {!dayList.length && <p className="empty">No sessions scheduled.</p>}
-      <button
-        className="footlink"
-        onClick={() => (day === today ? go(3) : setDay(today))}
-      >
-        {day === today ? "View all sessions" : "Back to today"} <ArrowRight />
-      </button>
-    </section>
+    <Schedule
+      key={scheduleVersion}
+      today={today}
+      day={day}
+      setDay={setDay}
+      sessions={sessions}
+      data={data}
+      open={open}
+      showAll={(type) => {
+        if (type === "Deadlines") setModal("deadlines");
+        else {
+          setTaskView("All tasks");
+          go(type === "Sessions" ? 3 : 2);
+        }
+      }}
+    />
   );
   return (
     <div className={collapsed ? "app compact" : "app"}>
@@ -515,6 +489,7 @@ export default function Dashboard() {
                     className="todayLink"
                     onClick={() => {
                       setDay(today);
+                      resetSchedule((v) => v + 1);
                       setShowAgenda(true);
                       requestAnimationFrame(() =>
                         document

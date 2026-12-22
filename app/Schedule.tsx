@@ -1,0 +1,301 @@
+import { useState } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  ListFilter,
+  ChevronDown,
+  MessagesSquare,
+  ClipboardCheck,
+  CalendarClock,
+  ArrowUpRight,
+  X,
+} from "lucide-react";
+import {
+  students,
+  stages,
+  deadlines,
+  add,
+  dateKey,
+  fmt,
+  type Store,
+  type Session,
+} from "./data";
+import "./schedule.css";
+
+const kinds = ["Sessions", "Tasks", "Deadlines"] as const;
+type Kind = (typeof kinds)[number];
+const icons = [MessagesSquare, ClipboardCheck, CalendarClock];
+type Props = {
+  today: string;
+  day: string;
+  setDay: (date: string) => void;
+  sessions: Session[];
+  data: Store;
+  open: (id: number) => void;
+  showAll: (type: Kind) => void;
+};
+
+function shiftMonth(day: string, delta: number) {
+  const d = new Date(day + "T12:00:00");
+  const original = d.getDate();
+  d.setMonth(d.getMonth() + delta, 1);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(original, last));
+  return dateKey(d);
+}
+
+export default function Schedule({
+  today,
+  day,
+  setDay,
+  sessions,
+  data,
+  open,
+  showAll,
+}: Props) {
+  const [kind, setKind] = useState<Kind>("Sessions");
+  const [search, setSearch] = useState(""),
+    [stage, setStage] = useState(""),
+    [filter, setFilter] = useState(false);
+  const [expanded, setExpanded] = useState("");
+  const entries =
+    kind === "Sessions"
+      ? sessions.map((s) => ({
+          ...s,
+          detail:
+            new Date(s.date + "T" + s.time).toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit",
+            }) + " · Local time",
+        }))
+      : kind === "Tasks"
+        ? data.tasks
+            .filter((t) => !t.done)
+            .map((t) => ({
+              ...t,
+              date: t.due,
+              detail: t.me ? "Assigned to you" : "Waiting on student",
+            }))
+        : deadlines.map((d) => ({
+            id: d.id,
+            title: d.label,
+            date: add(data.anchor, d.days),
+            detail: "Application milestone",
+          }));
+  const matches = entries
+    .map((e, index) => ({ ...e, index }))
+    .filter(
+      (e) =>
+        (!stage || students[e.id].stage === stage) &&
+        (students[e.id].name + " " + e.title)
+          .toLowerCase()
+          .includes(search.toLowerCase().trim()),
+    );
+  const list = matches.filter((e) => e.date === day);
+  function change(date: string) {
+    setExpanded("");
+    setDay(date);
+  }
+  const step = (delta: number, unit: "month" | "day") => (
+    <button
+      className="step"
+      aria-label={(delta < 0 ? "Previous " : "Next ") + unit}
+      onClick={() =>
+        change(unit === "month" ? shiftMonth(day, delta) : add(day, delta))
+      }
+    >
+      {delta < 0 ? <ChevronLeft /> : <ChevronRight />}
+    </button>
+  );
+  return (
+    <section className="card schedule" aria-label="Schedule">
+      <header>
+        <h2>
+          <CalendarDays />
+          Schedule
+        </h2>
+        <div>
+          {day !== today && (
+            <button className="jump" onClick={() => change(today)}>
+              Today
+            </button>
+          )}
+          <button
+            className="see"
+            onClick={() => showAll(kind)}
+            aria-label={"View all " + kind.toLowerCase()}
+          >
+            See all
+          </button>
+        </div>
+      </header>
+      <div className="month">
+        {step(-1, "month")}
+        <strong aria-live="polite">
+          {fmt(day, { month: "short", year: "numeric" })}
+        </strong>
+        {step(1, "month")}
+      </div>
+      <div className="days">
+        {step(-1, "day")}
+        {[-2, -1, 0, 1, 2].map((offset) => {
+          const date = add(day, offset);
+          const hasItems = matches.some((e) => e.date === date);
+          return (
+            <button
+              key={offset}
+              className="day"
+              aria-current={date === today ? "date" : undefined}
+              aria-pressed={date === day}
+              aria-label={fmt(date, { dateStyle: "full" })}
+              onClick={() => change(date)}
+            >
+              <span>{fmt(date, { weekday: "short" })}</span>
+              <b>{date.slice(-2)}</b>
+              {hasItems && <i />}
+            </button>
+          );
+        })}
+        {step(1, "day")}
+      </div>
+      <div className="findEvent">
+        <Search />
+        <input
+          type="search"
+          value={search}
+          aria-label="Search schedule"
+          placeholder="Search..."
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <button
+          aria-label="Filter schedule by stage"
+          aria-expanded={filter}
+          className={stage ? "hasFilter" : ""}
+          onClick={() => setFilter(!filter)}
+        >
+          <ListFilter />
+        </button>
+      </div>
+      {filter && (
+        <div className="scheduleFilter">
+          <select
+            aria-label="Schedule stage"
+            value={stage}
+            onChange={(e) => setStage(e.target.value)}
+          >
+            <option value="">All stages</option>
+            {stages.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+          <button
+            aria-label="Clear stage filter"
+            onClick={() => {
+              setFilter(false);
+              setStage("");
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      )}
+      <div className="kinds" role="group" aria-label="Schedule type">
+        {kinds.map((v, i) => {
+          const Icon = icons[i];
+          return (
+            <button
+              aria-pressed={kind === v}
+              key={v}
+              onClick={() => {
+                setKind(v);
+                setExpanded("");
+              }}
+            >
+              <Icon />
+              {v}
+            </button>
+          );
+        })}
+      </div>
+      <div className="agendaList">
+        {list.map((e) => {
+          const student = students[e.id],
+            key = [kind, e.index, e.id, e.date, e.title, e.detail].join("-");
+          const isOpen = expanded === key;
+          const task = data.tasks.find((t) => t.id === e.id && !t.done);
+          return (
+            <article key={key} className={"booking tone" + (e.id % 3)}>
+              <button
+                className="bookingTop"
+                aria-expanded={isOpen}
+                onClick={() => setExpanded(isOpen ? "" : key)}
+              >
+                <span>
+                  <strong>{e.title}</strong>
+                  <span>{e.detail}</span>
+                </span>
+                <ChevronDown />
+              </button>
+              <button className="participant" onClick={() => open(e.id)}>
+                <span className={"avatar av" + (e.id % 7)}>
+                  {student.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")}
+                </span>
+                <strong>{student.name}</strong>
+                <small>
+                  {
+                    [
+                      "Interview",
+                      "Primary",
+                      "MCAT",
+                      "Essays",
+                      "Activities",
+                      "Schools",
+                    ][stages.indexOf(student.stage)]
+                  }
+                </small>
+              </button>
+              {isOpen && (
+                <div className="expandedBooking">
+                  <p>
+                    {student.school} · {student.stage}
+                  </p>
+                  {task && kind !== "Tasks" && (
+                    <p>
+                      Next task · {task.title} ({fmt(task.due)})
+                    </p>
+                  )}
+                  <button onClick={() => open(e.id)}>
+                    Open student <ArrowUpRight />
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+        {!list.length && (
+          <div className="empty">
+            <p>
+              No {search || stage ? "matching " : ""}
+              {kind.toLowerCase()} for {fmt(day)}.
+            </p>
+            {(search || stage) && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setStage("");
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

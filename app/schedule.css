@@ -1,0 +1,338 @@
+.schedule {
+  --purple: light-dark(#6941e6, #b5a0ff);
+  --pad: clamp(12px, 1.1vw, 18px);
+  container-type: inline-size;
+  align-self: start;
+}
+.schedule header {
+  padding: 0 var(--pad);
+  min-height: 60px;
+}
+.schedule h2,
+.schedule .month,
+.days,
+.findEvent,
+.kinds,
+.scheduleFilter {
+  display: flex;
+  align-items: center;
+}
+.schedule h2 {
+  gap: 8px;
+}
+.schedule h2 svg {
+  color: var(--secondary);
+  stroke-width: 2;
+}
+.schedule .see,
+.schedule .jump {
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 510;
+  width: auto;
+  padding: 0 10px;
+  color: var(--ink);
+}
+.schedule .see,
+.step,
+.findEvent {
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #10102008;
+}
+.schedule .jump {
+  color: var(--purple);
+}
+.schedule .month,
+.days,
+.findEvent,
+.scheduleFilter {
+  margin: 0 var(--pad);
+  justify-content: space-between;
+}
+.schedule .month {
+  background: light-dark(#f7f8fa, #272730);
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.step {
+  height: 25px;
+  width: 25px;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--surface);
+}
+.step svg {
+  height: 16px;
+  width: 16px;
+  stroke-width: 2;
+}
+.month .step {
+  border-color: transparent;
+  box-shadow: 0 2px 5px #1010200a;
+}
+.schedule .days {
+  gap: 3px;
+  margin-block: 13px;
+}
+.day {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  height: 54px;
+  gap: 4px;
+  line-height: 1.15;
+  border-radius: 9px;
+  color: var(--secondary);
+  font-size: 11.5px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.day b {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 530;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.day i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  bottom: 4px;
+  background: var(--purple);
+  border-radius: 50%;
+}
+.day[aria-pressed="true"] {
+  background: #6941e6;
+  color: white;
+  box-shadow: 0 2px 5px #6941e626;
+}
+.day[aria-pressed="true"] b {
+  color: white;
+}
+.day[aria-pressed="true"] i {
+  background: white;
+}
+.day[aria-current="date"]:not([aria-pressed="true"]) b {
+  color: var(--purple);
+  font-weight: 700;
+}
+.findEvent {
+  height: 37px;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border-radius: 9px;
+  color: var(--secondary);
+}
+.findEvent:focus-within {
+  outline: 2px solid var(--purple);
+}
+.findEvent input {
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 0;
+}
+.findEvent button,
+.scheduleFilter button {
+  height: 30px;
+  width: 30px;
+}
+.findEvent button.hasFilter,
+.findEvent button[aria-expanded="true"] {
+  color: var(--purple);
+  background: light-dark(#f1eeff, #352f49);
+}
+.schedule .scheduleFilter {
+  margin-top: 8px;
+}
+.scheduleFilter select {
+  flex: 1;
+  padding: 6px;
+  background: var(--surface);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.kinds {
+  border-block: 1px solid var(--line);
+  padding: 0 var(--pad);
+  margin: 14px 0;
+  justify-content: space-between;
+  gap: 4px;
+}
+.kinds button {
+  font-size: 12.5px;
+  font-weight: 510;
+  border-radius: 0;
+  height: 43px;
+  color: var(--secondary);
+  gap: 5px;
+  position: relative;
+}
+.kinds svg,
+.findEvent svg,
+.scheduleFilter svg,
+.expandedBooking svg {
+  width: 16px;
+  height: 16px;
+}
+.kinds button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.kinds button[aria-pressed="true"] svg {
+  color: var(--purple);
+}
+.kinds button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--purple);
+}
+.agendaList {
+  display: grid;
+  gap: 10px;
+  padding: 0 var(--pad) var(--pad);
+}
+.booking {
+  padding: 14px;
+  border-radius: 13px;
+  min-width: 0;
+  background: linear-gradient(165deg, var(--from), var(--to));
+  color: var(--tone);
+}
+.tone2 {
+  --from: light-dark(#ffdcc2, #523525);
+  --to: light-dark(#fff3e9, #32261f);
+  --tone: light-dark(#692f0c, #ffdec7);
+}
+.tone0 {
+  --from: light-dark(#c6dcff, #243a60);
+  --to: light-dark(#edf3ff, #202a41);
+  --tone: light-dark(#1a3261, #d8e7ff);
+}
+.tone1 {
+  --from: light-dark(#c8f0e4, #1e493f);
+  --to: light-dark(#eaf9f5, #1a302d);
+  --tone: light-dark(#17493b, #cef8e9);
+}
+.booking button:hover {
+  background: light-dark(#ffffff30, #ffffff0d);
+}
+.bookingTop,
+.participant {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+}
+.bookingTop {
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.bookingTop strong {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 2px;
+  letter-spacing: -0.025em;
+}
+.bookingTop span span {
+  font-size: 12px;
+  opacity: 0.88;
+}
+.bookingTop svg {
+  background: var(--surface);
+  color: var(--ink);
+  width: 23px;
+  height: 23px;
+  padding: 4px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.bookingTop[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.participant {
+  margin-top: 13px;
+  gap: 7px;
+  font-size: 12px;
+}
+.participant .avatar {
+  width: 25px;
+  height: 25px;
+  font-size: 10px;
+  border: 2px solid var(--surface);
+}
+.participant strong {
+  flex: 1;
+  font-weight: 520;
+}
+.participant small {
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  line-height: 1.4;
+  padding: 0 6px;
+  font-weight: 570;
+  font-size: 9.5px;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.expandedBooking {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  margin-top: 10px;
+}
+.expandedBooking p {
+  color: inherit;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.expandedBooking button {
+  font-weight: 600;
+  font-size: 12px;
+  margin-top: 4px;
+}
+@container (max-width:310px) {
+  .kinds button {
+    font-size: 11.5px;
+    gap: 3px;
+  }
+  .kinds svg {
+    width: 14px;
+    height: 14px;
+  }
+  .booking {
+    padding: 12px;
+  }
+  .participant {
+    gap: 5px;
+  }
+}
+@container (max-width:270px) {
+  .kinds svg {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .schedule {
+    --pad: 15px;
+  }
+  .findEvent input {
+    font-size: 16px;
+  }
+  .step {
+    width: 31px;
+    height: 31px;
+  }
+  .findEvent {
+    height: 42px;
+  }
+}
