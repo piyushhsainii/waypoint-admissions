@@ -36,6 +36,13 @@ export default function PriorityPills({ counts, selected, onSelect }: Props) {
         const count = counts[i],
           ratio = counts[0] ? count / counts[0] : 0;
         const level = i - 1;
+        const progressStroke = {
+          pathLength: 100,
+          strokeDasharray: 100,
+          strokeDashoffset: 100 * (1 - progress * ratio),
+          strokeLinecap:
+            ratio * progress ? ("round" as const) : ("butt" as const),
+        };
         return (
           <button
             key={label}
@@ -63,12 +70,18 @@ export default function PriorityPills({ counts, selected, onSelect }: Props) {
                 cy="20"
                 r="16"
                 stroke="currentColor"
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={100 * (1 - progress * ratio)}
-                strokeLinecap={ratio * progress ? "round" : "butt"}
+                {...progressStroke}
                 transform="rotate(-90 20 20)"
               />
+            </svg>
+            <svg
+              className="metricBorder"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+            >
+              <rect width="100%" height="100%" rx="17" opacity=".2" />
+              <rect width="100%" height="100%" rx="17" {...progressStroke} />
             </svg>
             <span aria-hidden="true">
               <b>{Math.round(count * progress)}</b>
