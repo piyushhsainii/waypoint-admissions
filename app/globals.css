@@ -1101,14 +1101,13 @@ form input {
 .metric {
   --ring: var(--accent);
   --fill: var(--accent);
+  position: relative;
   display: flex;
-  justify-content: flex-start;
-  gap: 11px;
+  justify-content: center;
   padding: 9px 12px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--ring) 5%, var(--surface));
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 17%, var(--line));
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -1139,10 +1138,14 @@ form input {
 .metric:focus-visible {
   outline-offset: 3px;
 }
-.metric svg {
-  width: 39px;
-  height: 39px;
-  stroke-width: 4.5;
+.metricBorder {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  overflow: visible;
+  pointer-events: none;
+  stroke-width: 2.5;
   color: var(--ring);
   transition: color 0.2s;
 }
@@ -1153,13 +1156,13 @@ form input {
 .metric:first-child[aria-pressed="true"] svg {
   color: var(--on-primary);
 }
-.metric[aria-pressed="true"] circle:first-child {
-  opacity: 0.32;
+.metricBorder rect {
+  rx: 27px;
 }
 .metric span {
   font-size: 12px;
   line-height: 16px;
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
 }
 .metric b {
@@ -1176,12 +1179,10 @@ form input {
     gap: 10px;
   }
   .metric {
-    gap: 7px;
     padding: 7px 9px;
   }
-  .metric svg {
-    width: 33px;
-    height: 33px;
+  .metricBorder rect {
+    rx: 23.5px;
   }
   .metric span {
     font-size: 11px;
@@ -1207,20 +1208,8 @@ form input {
     gap: 10px;
     padding: 14px 12px;
   }
-  .metric {
-    padding-left: 13px;
-    gap: 10px;
-  }
 }
 @container (max-width:350px) {
-  .metric {
-    padding: 6px 7px;
-    gap: 6px;
-  }
-  .metric svg {
-    width: 29px;
-    height: 29px;
-  }
   .roster .border {
     padding: 0 6px;
   }

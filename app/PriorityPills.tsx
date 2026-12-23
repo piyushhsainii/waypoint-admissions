@@ -53,35 +53,13 @@ export default function PriorityPills({ counts, selected, onSelect }: Props) {
             title={label + " · " + count + " of " + counts[0]}
           >
             <svg
-              aria-hidden="true"
-              viewBox="0 0 40 40"
-              fill="none"
-              strokeWidth={4.5}
-            >
-              <circle
-                cx="20"
-                cy="20"
-                r="16"
-                stroke="currentColor"
-                opacity=".21"
-              />
-              <circle
-                cx="20"
-                cy="20"
-                r="16"
-                stroke="currentColor"
-                {...progressStroke}
-                transform="rotate(-90 20 20)"
-              />
-            </svg>
-            <svg
               className="metricBorder"
               aria-hidden="true"
               fill="none"
               stroke="currentColor"
             >
-              <rect width="100%" height="100%" rx="17" opacity=".2" />
-              <rect width="100%" height="100%" rx="17" {...progressStroke} />
+              <rect width="100%" height="100%" opacity=".2" />
+              <rect width="100%" height="100%" {...progressStroke} />
             </svg>
             <span aria-hidden="true">
               <b>{Math.round(count * progress)}</b>
