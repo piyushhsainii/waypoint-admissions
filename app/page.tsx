@@ -86,6 +86,8 @@ function Sheet({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    const title = d.querySelector<HTMLElement>(".sheetTitle");
+    if (title) title.autofocus = true;
     d.showModal();
     return () => d.close();
   }, []);
@@ -101,7 +103,9 @@ function Sheet({
     >
       <section className="sheet">
         <header>
-          <strong>{label}</strong>
+          <strong className="sheetTitle" tabIndex={-1}>
+            {label}
+          </strong>
           <button aria-label="Close" onClick={close}>
             <X />
           </button>
@@ -1195,7 +1199,7 @@ export default function Dashboard() {
             </form>
           ) : (
             <>
-              <header>
+              <header className="studentSection">
                 <h2>Tasks</h2>
                 <button className="text" onClick={() => setForm("Task")}>
                   <Plus />
@@ -1229,7 +1233,7 @@ export default function Dashboard() {
                     </div>
                   ),
               )}
-              <header>
+              <header className="studentSection">
                 <h2>Upcoming sessions</h2>
                 <button className="text" onClick={() => setForm("Session")}>
                   <CalendarPlus />

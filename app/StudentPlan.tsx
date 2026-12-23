@@ -123,7 +123,7 @@ export default function StudentPlan({
           )}
         </div>
       )}
-      <header>
+      <header className="studentSection">
         <h2>Deadlines</h2>
         <button className="text" onClick={() => setEdit(-1)}>
           + Add deadline
@@ -140,15 +140,19 @@ export default function StudentPlan({
                   : (d.date < today ? "Needs confirmation · " : "") +
                     relative(d.date, today)}
               </p>
-              <button
-                className="text"
-                onClick={() => change(i, { ...d, resolved: !d.resolved })}
-              >
-                {d.resolved ? "Reopen" : "Mark resolved"}
-              </button>
-              {!d.resolved && (
-                <button onClick={() => setEdit(i)}>Reschedule</button>
-              )}
+              <div className="deadlineActions">
+                <button
+                  className={d.resolved ? "border" : "primary"}
+                  onClick={() => change(i, { ...d, resolved: !d.resolved })}
+                >
+                  {d.resolved ? "Reopen" : "Mark resolved"}
+                </button>
+                {!d.resolved && (
+                  <button className="border" onClick={() => setEdit(i)}>
+                    Reschedule
+                  </button>
+                )}
+              </div>
             </div>
           ),
       )}
