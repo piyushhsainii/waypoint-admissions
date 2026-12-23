@@ -52,6 +52,12 @@ const assert = require("node:assert/strict");
           box.y,
         );
     }
+    const allStudents = page.locator(".metric").first();
+    await page.locator(".attention").tap();
+    await pull(dialog);
+    await page.locator(".todayLink").click();
+    assert.equal(await allStudents.getAttribute("aria-pressed"), "true");
+    await click("Sessions and deadlines");
     await page.locator(".person").first().click();
     await pull(dialog, 16);
     await pull(dialog);

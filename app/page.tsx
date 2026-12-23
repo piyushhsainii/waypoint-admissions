@@ -273,12 +273,10 @@ export default function Dashboard() {
       (!stage || s.stage === stage) &&
       (!owner || s.tasks.some((t) => t.me === (owner === "Me"))),
   );
-  const rows = pool.filter((s) =>
-    active === 3 ? s.level < 2 : active === -1 || active === s.level,
-  );
+  const rows = pool.filter((s) => active === -1 || active === s.level);
   if (alpha) rows.sort((a, b) => a.name.localeCompare(b.name));
   const total = all.length,
-    attention = all.filter((s) => s.level < 2).length;
+    attention = all.filter((s) => s.level < 2);
   function save(value: Store) {
     setData(value);
     try {
@@ -573,15 +571,14 @@ export default function Dashboard() {
                   <div className="summary">
                     <button
                       className="attention"
-                      aria-pressed={active === 3}
-                      onClick={() => {
-                        clear();
-                        setActive(active === 3 ? -1 : 3);
-                      }}
+                      aria-haspopup="dialog"
+                      onClick={() => setModal("attention")}
                     >
                       <CircleAlert />
-                      {attention}{" "}
-                      {attention === 1 ? "student needs" : "students need"}{" "}
+                      {attention.length}{" "}
+                      {attention.length === 1
+                        ? "student needs"
+                        : "students need"}{" "}
                       attention
                     </button>
                     <button
@@ -997,6 +994,47 @@ export default function Dashboard() {
               Reset demo data
             </button>
           </footer>
+        </Sheet>
+      )}
+      {modal === "attention" && (
+        <Sheet label="Students needing attention" close={close}>
+          {!attention.length && <p>All students are on track.</p>}
+          {[0, 1].map((level) => {
+            const group = attention.filter((s) => s.level === level);
+            return (
+              group.length > 0 && (
+                <section className="attentionGroup" key={level}>
+                  <h2>
+                    <Status level={level} /> {group.length}
+                  </h2>
+                  {group.map((s) => {
+                    const task = s.tasks.find(
+                      (t) => t.review || t.due <= add(today, 3),
+                    );
+                    const reason =
+                      level === 0 && s.deadline
+                        ? s.deadline.label +
+                          " · " +
+                          relative(s.deadline.date, today)
+                        : s.missing
+                          ? "Confirm " + s.missing.field
+                          : task &&
+                            task.title + " · " + relative(task.due, today);
+                    return (
+                      <button key={s.id} onClick={() => open(s.id)}>
+                        <Avatar id={s.id} />
+                        <span>
+                          <strong>{s.name}</strong>
+                          <p>{reason}</p>
+                        </span>
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                    );
+                  })}
+                </section>
+              )
+            );
+          })}
         </Sheet>
       )}
       {modal === "deadlines" && (

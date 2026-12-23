@@ -1071,8 +1071,7 @@ form input {
   background: light-dark(#ffedf2, #402335);
   color: light-dark(#b21950, #ff99bd);
 }
-.attention:hover,
-.attention[aria-pressed="true"] {
+.attention:hover {
   background: light-dark(#ffdbe6, #563046);
   box-shadow: 0 0 0 1px light-dark(#f4a6be, #a3496c);
 }
@@ -1538,4 +1537,29 @@ dialog:not(.wizard) {
 }
 .deadlineActions .border:hover {
   background: var(--highlight);
+}
+
+.attentionGroup h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--secondary);
+  font-size: 14px;
+  margin-top: 20px;
+}
+.attentionGroup button {
+  width: 100%;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.attentionGroup button:hover {
+  background: var(--highlight);
+}
+.attentionGroup button svg {
+  margin-left: auto;
+  color: var(--secondary);
 }

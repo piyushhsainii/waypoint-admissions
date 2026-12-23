@@ -26,6 +26,28 @@ const assert = require("node:assert/strict");
     await b("Overview").click();
     await loc(".metric:nth-child(2)").click();
     assert.match(await text(".person"), /Elena Cruz/);
+    for (const selected of [2, 1]) {
+      if (selected === 1) await loc(".metric").click();
+      const assertSelected = async () =>
+        assert.equal(
+          await loc(`.metric:nth-child(${selected})`).getAttribute(
+            "aria-pressed",
+          ),
+          "true",
+        );
+      await loc(".attention").click();
+      await assertSelected();
+      assert.equal(
+        await page.locator(".attentionGroup button").count(),
+        parseInt(await text(".attention")),
+      );
+      await loc(".attentionGroup button").click();
+      assert.match(await text(".big h2"), /Elena Cruz/);
+      await b("Close").click();
+      await loc(".todayLink").click();
+      await assertSelected();
+    }
+    await loc(".metric:nth-child(2)").click();
     await b("More student actions").click();
     await b("Start weekly review").click();
     const reviewed = new Set();
