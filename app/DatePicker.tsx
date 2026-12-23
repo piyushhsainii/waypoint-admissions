@@ -1,3 +1,4 @@
+import DragHandle from "./DragHandle";
 import { flushSync } from "react-dom";
 import { useId, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -106,6 +107,7 @@ export default function DatePicker({
           }
         }}
       >
+        {compact && <DragHandle />}
         <div className="monthNav">
           <button
             type="button"

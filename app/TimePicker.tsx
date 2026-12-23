@@ -1,3 +1,4 @@
+import DragHandle from "./DragHandle";
 import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Clock3, Check } from "lucide-react";
 import "./time.css";
@@ -103,6 +104,7 @@ export default function TimePicker({
         role="dialog"
         aria-label="Choose local time"
       >
+        <DragHandle />
         <div className="timeColumns">
           {[hours, minutes, periods].map((items, column) => {
             const name = ["Hour", "Minute", "Period"][column];

@@ -1,4 +1,5 @@
 "use client";
+import DragHandle, { dismissSheet } from "./DragHandle";
 import StudentPlan, { Duration } from "./StudentPlan";
 import Paginated from "./Paginated";
 import { flushSync } from "react-dom";
@@ -96,13 +97,17 @@ function Sheet({
       className={centered ? "wizard" : undefined}
       ref={ref}
       aria-label={label}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
     >
       <section className="sheet">
         <header>
+          <DragHandle close={close} />
           <strong className="sheetTitle" tabIndex={-1}>
             {label}
           </strong>
@@ -300,10 +305,12 @@ export default function Dashboard() {
     window.scrollTo(0, 0);
   }
   function close() {
-    setUndoTask(null);
-    setModal("");
-    setReview(false);
-    setForm("");
+    dismissSheet(() => {
+      setUndoTask(null);
+      setModal("");
+      setReview(false);
+      setForm("");
+    });
   }
   function open(idx: number, mode = "", weekly = false) {
     setUndoTask(null);
@@ -718,6 +725,7 @@ export default function Dashboard() {
                   {studentActions}
                 </div>
                 <div id="student-actions" popover="auto">
+                  <DragHandle />
                   <button
                     onClick={(event) => {
                       event.currentTarget.parentElement?.hidePopover();
