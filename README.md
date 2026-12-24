@@ -1,26 +1,55 @@
 # Waypoint
 
-A Next.js dashboard for a single medical admissions counselor. The demo uses 36 fictional records. No sign-in, external calendar or messaging service is connected.
+Waypoint is a workspace for medical school admissions counselors. It brings applicant priorities, follow-ups, deadlines, and advising sessions into one dashboard so counselors can see who needs attention and decide what to do next.
+
+[Open the live demo](https://waypoint-admissions-9cfdc3b.vercel.app)
+
+## What you can do
+
+- **Review the caseload.** Filter students by Urgent, Follow up, or On track, then open a student's details to see their next action.
+- **Manage tasks and deadlines.** See overdue work and items awaiting counselor review. Complete or reopen tasks individually or in bulk.
+- **Schedule advising sessions.** Create, reschedule, or cancel sessions. Waypoint blocks past start times and overlapping bookings.
+- **Correct incomplete records.** Flag and confirm missing or conflicting details, such as a student's school or MCAT date.
+
+## Screenshots
+
+| Desktop overview | Desktop dark mode |
+| --- | --- |
+| ![Light desktop dashboard with the applicant roster, schedule, and deadlines](public/screenshots/desktop-light.png) | ![Desktop dashboard in dark mode](public/screenshots/desktop-dark.png) |
+
+| Mobile roster | Mobile schedule |
+| --- | --- |
+| <img src="public/screenshots/mobile-roster.png" width="280" alt="Mobile applicant roster with priority filters"> | <img src="public/screenshots/mobile-schedule.png" width="280" alt="Mobile schedule with advising sessions and open deadlines"> |
+
+## Tech stack
+
+| Technology | Role |
+| --- | --- |
+| Next.js 16 and React 19 | App Router and interactive dashboard |
+| TypeScript | Student, task, deadline, and session models |
+| CSS, Inter, and Lucide | Responsive layouts, light and dark themes, typography, and icons |
+| Browser `localStorage` | Saves demo changes in the current browser |
+| Node.js tests and Playwright | Business rules and desktop and mobile browser regression tests |
+| Vercel | Hosting |
+
+Waypoint is a single-counselor demo with 36 fictional applicants. Use fictional data when trying it.
 
 ## Run locally
 
-Use Node 24 and npm. Run `npm ci`, then `npm run dev`. For production preview run `npm run build` followed by `npm start`. If a parent directory shadows Node with a broken Bun shim on Windows, launch directly from PowerShell with `node node_modules/next/dist/bin/next dev --webpack`.
+Use Node.js 24 and npm.
 
-Run `npm run check` for TypeScript and `node --test dashboard.test.mjs` for priority and date tests.
+```sh
+npm ci
+npm run dev
+```
 
-## Try the review
+Open [localhost:3000](http://localhost:3000).
 
-1. Filter by urgency, or use Ctrl+K to search for a student. Select a row to see tasks, the next deadline and booked sessions.
-2. Choose Students need attention to see urgent and follow-up cases. Open a student to correct missing information or schedule a session.
-3. Open Tasks to distinguish counselor work from student work. Select tasks with the checkboxes to complete or reopen a batch. Use the row action for a single task. Undo reverses the last change for 5.5 seconds.
+## Run checks
 
-## Demo and verification
+```sh
+npm run check
+node --test dashboard.test.mjs
+```
 
-- Follow-ups counts students once per list. Overdue includes either owner's unfinished tasks before today. Awaiting review includes open counselor work marked for review. To add one, choose Me / Awaiting review in the task form. The demo does not upload or verify documents.
-- Fresh data has 5 overdue and 8 awaiting review. A one-time upgrade appends records without reopening completed tasks. Reset demo in the sidebar asks before replacing local edits and confirmed information.
-- Search Lucas Walker for a missing school, Rohan Shah for a missing score, Ana Silva for missing degree intent, Ethan Lee for conflicting MCAT dates and Daniel Rivera for stale hours. Open the profile to confirm information.
-- Urgent covers unresolved milestones through three days from today, including earlier dates. Follow up covers open reviews, missing information and tasks due through the same window. Other students are on track. A deadline can be resolved, reopened or rescheduled independently of tasks.
-- Session times follow the browser clock. Durations default to 30 minutes. Sessions rejects past and overlapping bookings. History includes already started and cancelled sessions. Overview shows the whole day except cancellations.
-- Run `node --test dashboard.test.mjs` for the data rules. For browser regression tests, install Playwright locally with `npm install --no-save --package-lock=false playwright` and use an installed Chrome browser. Start the app, set BASE_URL to its local address (defaults to http://127.0.0.1:3219), then run `node regression.cjs`. The test uses an isolated browser context and a simulated date.
-- This is a single-counselor prototype. Changes use localStorage under rounds.dashboard.v1. Use fictional data only. There is no external calendar, document editor or messaging backend.
-Run `node mobile-regression.cjs` with the same browser setup to check mobile sheet gestures, snap-back, nested pickers and reduced motion.
+The desktop and mobile browser suites are in `regression.cjs` and `mobile-regression.cjs`. They require Playwright, Chrome, and a running app. Set `BASE_URL` to the app URL, then run each suite with Node.
