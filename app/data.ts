@@ -204,8 +204,6 @@ export function seed(today: string) {
         done: false,
       })),
       sessions,
-      week: "",
-      reviewed: [] as number[],
     },
     today,
   );
@@ -218,8 +216,6 @@ export type Store = {
   anchor: string;
   tasks: Task[];
   sessions: Session[];
-  week: string;
-  reviewed: number[];
 };
 export const labels = ["Urgent", "Follow up", "On track"];
 

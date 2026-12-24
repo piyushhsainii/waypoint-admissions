@@ -477,31 +477,8 @@
   }
 }
 
-.tools .studentActions {
-  flex: none;
-  width: 36px;
-  padding: 0;
-}
 .roster .tools > .border:first-of-type {
   margin-left: auto;
-}
-#student-actions {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: 4px;
-  background: var(--surface);
-  color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 6px 24px #0002;
-}
-#student-actions button {
-  padding: 12px;
-  border-radius: 8px;
-}
-#student-actions button:is(:hover, :focus-visible) {
-  background: var(--highlight);
 }
 
 .dragHandle {
@@ -509,7 +486,6 @@
 }
 @media (max-width: 700px) {
   dialog[open],
-  #student-actions[popover],
   .datePanel.datePanel[popover] {
     inset: auto 0 0 !important;
     margin: 0;
@@ -561,7 +537,6 @@
     border-radius: 4px;
     background: color-mix(in srgb, var(--ink) 27%, transparent);
   }
-  #student-actions[popover],
   .datePanel.datePanel[popover] {
     padding: 0 16px calc(16px + env(safe-area-inset-bottom));
     translate: 0 105%;
@@ -570,14 +545,9 @@
       display 210ms allow-discrete,
       overlay 210ms allow-discrete;
   }
-  #student-actions[popover]:popover-open,
   .datePanel.datePanel[popover]:popover-open {
     translate: 0 var(--pull, 0px);
     transition: translate 270ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #student-actions[popover] button {
-    width: 100%;
-    background: var(--highlight);
   }
   [popover]::backdrop {
     background: rgb(0 0 0 / 25%);
@@ -588,7 +558,6 @@
   }
   @starting-style {
     dialog[open],
-    #student-actions[popover]:popover-open,
     .datePanel.datePanel[popover]:popover-open {
       translate: 0 105%;
     }

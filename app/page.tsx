@@ -29,15 +29,12 @@ import {
   Plus,
   SlidersHorizontal,
   X,
-  ArrowRight,
   ArrowUpDown,
   House,
   Bell,
   Video,
   CalendarPlus,
   CheckCircle2,
-  Ellipsis,
-  ListChecks,
   ArrowUpRight,
 } from "lucide-react";
 import {
@@ -179,7 +176,6 @@ export default function Dashboard() {
   const [modal, setModal] = useState(""),
     [id, setId] = useState(0),
     [day, setDay] = useState(""),
-    [review, setReview] = useState(false),
     [form, setForm] = useState(""),
     [warning, setWarning] = useState("");
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -248,8 +244,6 @@ export default function Dashboard() {
     };
   }, []);
   if (!data || !today) return <div className="loading">Loading caseload…</div>;
-  const monday = add(today, -((new Date(today + "T12:00").getDay() + 6) % 7));
-  const reviewed = data.week === monday ? data.reviewed : [];
   const all = cases(data, today),
     student = all.find((s) => s.id === id)!;
   const sessions = [...data.sessions].sort((a, b) =>
@@ -275,8 +269,7 @@ export default function Dashboard() {
   );
   const rows = pool.filter((s) => active === -1 || active === s.level);
   if (alpha) rows.sort((a, b) => a.name.localeCompare(b.name));
-  const total = all.length,
-    attention = all.filter((s) => s.level < 2);
+  const attention = all.filter((s) => s.level < 2);
   function save(value: Store) {
     setData(value);
     try {
@@ -306,33 +299,14 @@ export default function Dashboard() {
     dismissSheet(() => {
       setUndoTask(null);
       setModal("");
-      setReview(false);
       setForm("");
     });
   }
-  function open(idx: number, mode = "", weekly = false) {
+  function open(idx: number, mode = "") {
     setUndoTask(null);
     setId(idx);
     setForm(mode);
-    setReview(weekly);
     setModal("student");
-  }
-  function start() {
-    const first = all.find((s) => !reviewed.includes(s.id));
-    if (first) open(first.id, "", true);
-    else setModal("summary");
-  }
-  function advance() {
-    const ids = [...reviewed, id];
-    save({ ...data!, week: monday, reviewed: ids });
-    const next = all.find((s) => !ids.includes(s.id));
-    if (next) {
-      open(next.id, "", true);
-      document.querySelector("dialog")?.scrollTo(0, 0);
-    } else {
-      setReview(false);
-      setModal("summary");
-    }
   }
   function toggle(index: number) {
     save({
@@ -342,29 +316,6 @@ export default function Dashboard() {
       ),
     });
   }
-  const reviewLabel =
-    reviewed.length === total
-      ? "Review summary"
-      : reviewed.length
-        ? "Resume review"
-        : "Start weekly review";
-  const studentActions = (
-    <button
-      className="border studentActions"
-      aria-label="More student actions"
-      title="More student actions"
-      popoverTarget="student-actions"
-      onClick={(event) => {
-        const menu = document.getElementById("student-actions")!;
-        const rect = event.currentTarget.getBoundingClientRect();
-        menu.style.top =
-          Math.min(rect.bottom + 6, window.innerHeight - 74) + "px";
-        menu.style.right = window.innerWidth - rect.right + "px";
-      }}
-    >
-      <Ellipsis />
-    </button>
-  );
   const nav = (
     <>
       <div className="brand">
@@ -693,7 +644,6 @@ export default function Dashboard() {
                     <SlidersHorizontal />
                     Filter{(stage || owner) && " •"}
                   </button>
-                  {studentActions}
                 </div>
                 <div className="tools">
                   <PriorityPills
@@ -718,19 +668,6 @@ export default function Dashboard() {
                   >
                     <SlidersHorizontal /> <span>Filter</span>
                     {(stage || owner) && " •"}
-                  </button>
-                  {studentActions}
-                </div>
-                <div id="student-actions" popover="auto">
-                  <DragHandle />
-                  <button
-                    onClick={(event) => {
-                      event.currentTarget.parentElement?.hidePopover();
-                      start();
-                    }}
-                  >
-                    <ListChecks />
-                    {reviewLabel}
                   </button>
                 </div>
                 {(stage || owner) && (
@@ -976,7 +913,7 @@ export default function Dashboard() {
           <p>
             This replaces the records in this browser with 36 fresh fictional
             profiles, including overdue tasks, submissions and missing
-            information. Your local edits and weekly progress will be lost.
+            information. Your local edits will be lost.
           </p>
           <footer>
             <button onClick={close}>Cancel</button>
@@ -1055,26 +992,6 @@ export default function Dashboard() {
           ))}
         </Sheet>
       )}
-      {modal === "summary" && (
-        <Sheet label="Weekly review" close={close}>
-          <h2>All {total} students reviewed</h2>
-          <p>
-            {data.tasks.filter((t) => !t.done && t.me).length} open tasks
-            assigned to you. Deadlines and unfinished work stay visible.
-          </p>
-          <footer>
-            <button
-              className="primary"
-              onClick={() => {
-                close();
-                go(1);
-              }}
-            >
-              View tasks
-            </button>
-          </footer>
-        </Sheet>
-      )}
       {created && (
         <div role="status" className="taskToast">
           <CheckCircle2 />
@@ -1127,18 +1044,7 @@ export default function Dashboard() {
         </Sheet>
       )}
       {modal === "student" && (
-        <Sheet
-          label={
-            review
-              ? "Weekly review · " +
-                reviewed.length +
-                " of " +
-                total +
-                " reviewed"
-              : "Student details"
-          }
-          close={close}
-        >
+        <Sheet label="Student details" close={close}>
           <div className="identity big">
             <Avatar id={id} />
             <div>
@@ -1316,17 +1222,6 @@ export default function Dashboard() {
                     <p>{s.notes || "No notes recorded"}</p>
                   </div>
                 ))}
-              {review && (
-                <footer>
-                  <button onClick={close}>Save and exit</button>
-                  <button className="primary" onClick={advance}>
-                    {reviewed.length === total - 1
-                      ? "Finish review"
-                      : "Reviewed and next"}
-                    <ArrowRight />
-                  </button>
-                </footer>
-              )}
             </>
           )}
         </Sheet>

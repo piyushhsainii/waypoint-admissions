@@ -47,24 +47,7 @@ const assert = require("node:assert/strict");
       await loc(".todayLink").click();
       await assertSelected();
     }
-    await loc(".metric:nth-child(2)").click();
-    await b("More student actions").click();
-    await b("Start weekly review").click();
-    const reviewed = new Set();
-    for (let i = 0; i < 36; i++) {
-      if (i === 2) {
-        const pending = await text(".big h2");
-        await b("Save and exit").click();
-        await page.reload();
-        await b("More student actions").click();
-        await b("Resume review").click();
-        assert.equal(await text(".big h2"), pending);
-      }
-      reviewed.add(await text(".big h2"));
-      await b(i === 35 ? "Finish review" : "Reviewed and next").click();
-    }
-    assert.equal(reviewed.size, 36);
-    await b("Close").click();
+    await loc(".metric").click();
     await b("Open search").click();
     await page.getByLabel("Search students").fill("Lucas");
     await loc(".person").click();
@@ -78,7 +61,7 @@ const assert = require("node:assert/strict");
     await b("Mark resolved").click();
     await b("Reopen").click();
     await b("Close").click();
-    console.log("Review, queues, deadlines and correction passed");
+    console.log("Queues, deadlines and correction passed");
     await b("Tasks").click();
     await page.locator(".workRow input").nth(9).check();
     await b("Create new task").click();
@@ -118,9 +101,6 @@ const assert = require("node:assert/strict");
     assert.match(await text(".upcoming"), /Cancelled/);
     await page.clock.setFixedTime(new Date(2027, 0, 7, 17, 30));
     await page.reload();
-    await b("More student actions").click();
-    await b("Start weekly review").waitFor();
-    await page.keyboard.press("Escape");
     assert.match(await text(".person"), /Needs confirmation/);
     await b("Reset demo").click();
     await b("Reset demo data").click();

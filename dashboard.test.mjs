@@ -22,9 +22,8 @@ test("all students appear once, urgent first", () => {
     [1, 2, 3].map((n) => add(today, n)),
   );
 });
-test("review is separate from open work and deadlines", () => {
+test("completing tasks leaves unresolved deadlines active", () => {
   const data = seed(today);
-  data.reviewed = [0, 4];
   data.tasks[0].done = true;
   assert.equal(cases(data, today).find((s) => s.id === 0).level, 0);
   assert.equal(cases(data, today).find((s) => s.id === 4).level, 1);
@@ -66,9 +65,7 @@ test("migration populates both queues once, retaining edits", () => {
   delete prior.demoVersion;
   prior.tasks.splice(-6);
   prior.tasks.forEach((t) => (t.done = true));
-  prior.reviewed = [1, 4];
   const d = upgrade(prior, today);
-  assert.deepEqual(d.reviewed, [1, 4]);
   assert.equal(d.tasks.filter((t) => !t.done && t.review).length, 4);
   assert.equal(d.tasks.filter((t) => !t.done && t.due < today).length, 3);
   assert.equal(upgrade(d, add(today, 1)), d);

@@ -63,8 +63,6 @@ const assert = require("node:assert/strict");
     await pull(dialog);
     await click("Filter students");
     await pull(dialog);
-    await click("More student actions");
-    await pull(popup, 60);
     await click("Tasks");
     await click("Create new task");
     await page.locator(".choices button").first().click();
