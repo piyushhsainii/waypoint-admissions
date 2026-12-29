@@ -177,6 +177,13 @@ export function withFollowUps(data: Store, today: string): Store {
   };
 }
 export function seed(today: string) {
+  // Keep a fresh demo reproducible for a given local date.
+  let randomState = Number(today.replaceAll("-", ""));
+  function spread(max: number) {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+    return Math.floor((randomState / 2 ** 32) * (max + 1));
+  }
+
   const sessions: Session[] = [
     [2, "MCAT check-in", 0, "09:30"],
     [0, "Mock interview", 0, "11:00"],
@@ -189,17 +196,22 @@ export function seed(today: string) {
   ].map(([id, title, day, time]) => ({
     id: Number(id),
     title: String(title),
-    date: add(today, Number(day)),
+    date: add(today, Number(day) + (Number(day) >= 3 ? spread(1) : 0)),
     time: String(time),
   }));
   return upgrade(
     {
       followUpsAdded: false,
       anchor: today,
+      milestones: deadlines.map(({ id, label, days }) => ({
+        id,
+        label,
+        date: add(today, days + (days > 3 ? spread(2) : 0)),
+      })),
       tasks: students.map((s) => ({
         id: s.id,
         title: s.task,
-        due: add(today, s.days),
+        due: add(today, s.days + (s.days > 7 ? spread(3) : 0)),
         me: s.me,
         done: false,
       })),
